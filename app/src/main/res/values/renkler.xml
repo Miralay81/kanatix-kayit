@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="arka">#0E1220</color>
+    <color name="kart">#181E33</color>
+    <color name="altin">#F2B233</color>
+    <color name="kirmizi">#E53935</color>
+    <color name="yazi">#F1F3F8</color>
+    <color name="soluk">#9AA3BC</color>
+    <color name="cizgi">#2A3354</color>
+</resources>

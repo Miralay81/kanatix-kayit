@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema.Kanatix" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/altin</item>
+        <item name="colorOnPrimary">#1A1200</item>
+        <item name="colorSecondary">@color/kirmizi</item>
+        <item name="android:colorBackground">@color/arka</item>
+        <item name="colorSurface">@color/kart</item>
+        <item name="android:statusBarColor">@color/arka</item>
+        <item name="android:navigationBarColor">@color/arka</item>
+        <item name="android:windowBackground">@color/arka</item>
+    </style>
+    <style name="Tema.Kanatix.Oynatici" parent="Tema.Kanatix">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+</resources>

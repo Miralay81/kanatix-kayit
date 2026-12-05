@@ -1,0 +1,92 @@
+name: Derle
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'indir/**'
+      - 'surum.json'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: derle
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: İmza anahtarını hazırla
+        id: imza
+        env:
+          IMZA: ${{ secrets.IMZA }}
+        run: |
+          mkdir -p $RUNNER_TEMP/imza
+          if [ -n "$IMZA" ]; then
+            SIFRE="${IMZA%%|*}"
+            echo "${IMZA#*|}" | base64 -d > $RUNNER_TEMP/imza/anahtar.jks
+            echo "kalici=evet" >> $GITHUB_OUTPUT
+            echo "Kalıcı Kanatix imza anahtarı kullanılıyor."
+          else
+            SIFRE=gecici-$(openssl rand -hex 8)
+            keytool -genkeypair -keystore $RUNNER_TEMP/imza/anahtar.jks -alias kanatix -keyalg RSA -keysize 2048 \
+              -validity 36500 -storepass $SIFRE -keypass $SIFRE -dname "CN=Kanatix Gecici, C=TR"
+            echo "kalici=hayir" >> $GITHUB_OUTPUT
+            echo "::warning::IMZA gizli ayarı yok; GEÇİCİ anahtarla imzalandı. Bu APK otomatik güncelleme için yayınlanmaz."
+          fi
+          echo "::add-mask::$SIFRE"
+          echo "IMZA_DOSYA=$RUNNER_TEMP/imza/anahtar.jks" >> $GITHUB_ENV
+          echo "IMZA_SIFRE=$SIFRE" >> $GITHUB_ENV
+
+      - name: APK derle
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Sürüm bilgisi ve dosya adı
+        id: surum
+        run: |
+          KOD=$(grep '^SURUM_KODU=' gradle.properties | cut -d= -f2)
+          AD=$(grep '^SURUM_ADI=' gradle.properties | cut -d= -f2)
+          TARIH=$(TZ=Europe/Istanbul date +%Y%m%d)
+          echo "kod=$KOD" >> $GITHUB_OUTPUT
+          echo "ad=$AD" >> $GITHUB_OUTPUT
+          echo "dosya=KanatixKayit-v$AD-$TARIH" >> $GITHUB_OUTPUT
+          mkdir -p cikti
+          cp app/build/outputs/apk/release/app-release.apk "cikti/KanatixKayit-v$AD-$TARIH.apk"
+          ls -la cikti
+
+      - name: İmza kontrolü
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs cikti/*.apk | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.surum.outputs.dosya }}
+          path: cikti/*.apk
+
+      - name: Güncelleme dosyalarını yayınla (indir/ + surum.json)
+        if: steps.imza.outputs.kalici == 'evet'
+        run: |
+          mkdir -p indir
+          cp cikti/*.apk indir/KanatixKayit.apk
+          printf '{"surumKodu": %s, "surum": "%s", "dosya": "indir/KanatixKayit.apk"}\n' "${{ steps.surum.outputs.kod }}" "${{ steps.surum.outputs.ad }}" > surum.json
+          git config user.name "Kanatix Derleyici"
+          git config user.email "actions@github.com"
+          git add indir/KanatixKayit.apk surum.json
+          git commit -m "Sürüm v${{ steps.surum.outputs.ad }} yayınlandı [skip ci]" || echo "Değişiklik yok"
+          git push
