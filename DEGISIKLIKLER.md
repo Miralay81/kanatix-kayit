@@ -9,7 +9,8 @@
   - Tek seferlik kurulum rehberi: Geliştirici seçenekleri + USB/Kablosuz hata ayıklama + eşleştirme kodu
   - Kullanıcı banka uygulamalarındaki olası hata ayıklama sorununu kabul etti
   - Kayıtlarım ekranında "Görüşmeler" sekmesi (dinle, paylaş, sil)
-  - Önce JemRec ile telefonda iki taraf geliyor mu denenecek
+  - 2026-12-13: JemRec ile denendi, telefonda (Xiaomi, Android 16) hoparlörsüz iki taraf kaydedildi
+  - Yol: JemRec kodu (Apache 2.0) Türkçe Kanatix sürümüne çevrilecek; lisans notu eklenecek
 
 ## Tamamlandı (v1.1.0 – 2026-12-13)
 - [x] 2026-12-13 – Kayıttan önce ses kaynağı sorulsun: Cihaz sesi / Mikrofon / İkisi / Sessiz (son seçim hatırlansın)
