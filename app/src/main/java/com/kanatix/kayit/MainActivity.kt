@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
                 durumYazi.text = "Kayıt kaydediliyor…"
                 ana.postDelayed({ durumuGuncelle() }, 1500)
             } else {
-                izinleriIste()
+                sesKaynagiSor()
             }
         }
         findViewById<MaterialButton>(R.id.kayitlarDugmesi).setOnClickListener {
@@ -106,11 +106,57 @@ class MainActivity : AppCompatActivity() {
         kamera.setOnCheckedChangeListener { _, acik -> ayar.kamera = acik }
     }
 
+    private val kaynakKodlari = arrayOf("cihaz", "mikrofon", "ikisi", "sessiz", "gorusme")
+    private val kaynakAdlari = arrayOf(
+        "Cihaz sesi (video, müzik, oyun)",
+        "Mikrofon",
+        "Cihaz sesi + mikrofon",
+        "Sessiz",
+        "Görüşme modu (WhatsApp / telefon)",
+    )
+
+    private fun sesKaynagiSor() {
+        var secili = kaynakKodlari.indexOf(ayar.sesKaynagi).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Ses kaynağı")
+            .setSingleChoiceItems(kaynakAdlari, secili) { _, i -> secili = i }
+            .setPositiveButton("Başlat") { _, _ ->
+                ayar.sesKaynagi = kaynakKodlari[secili]
+                if (ayar.sesKaynagi == "gorusme" && !ErisimServisi.acikMi(this)) erisimRehberi()
+                else izinleriIste()
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    private fun erisimRehberi() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Görüşme modu kurulumu (bir kere)")
+            .setMessage(
+                "Android, görüşme sırasında mikrofonu sadece erişilebilirlik izni olan uygulamalara verir.\n\n" +
+                    "1) \"Uygulama ayarları\"na basın. Sağ üstteki ⋮ menüsünden \"Kısıtlı ayarlara izin ver\" seçeneğini seçin (yoksa bu adımı geçin).\n\n" +
+                    "2) Geri dönüp \"Erişilebilirlik\"e basın. \"Yüklü uygulamalar\" (veya İndirilen uygulamalar) içinde " +
+                    "\"Kanatix Kayıt – Görüşme modu\"nu açın.\n\n" +
+                    "3) Uygulamaya dönüp tekrar KAYDI BAŞLAT'a basın.\n\n" +
+                    "Not: Karşı tarafın sesi için görüşmede hoparlörü açın."
+            )
+            .setPositiveButton("Erişilebilirlik") { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNeutralButton("Uygulama ayarları") { _, _ ->
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
     private fun izinVar(izin: String) =
         ContextCompat.checkSelfPermission(this, izin) == PackageManager.PERMISSION_GRANTED
 
     private fun izinleriIste() {
-        val liste = mutableListOf(Manifest.permission.RECORD_AUDIO)
+        val liste = mutableListOf<String>()
+        // Cihaz sesi de dahil her ses kaynağı için Android ses kayıt izni ister
+        if (ayar.sesKaynagi != "sessiz") liste += Manifest.permission.RECORD_AUDIO
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) liste += Manifest.permission.POST_NOTIFICATIONS
         if (ayar.kamera) liste += Manifest.permission.CAMERA
         val eksik = liste.filter { !izinVar(it) }

@@ -179,7 +179,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Ses: telefonun kendi sesi + mikrofon birlikte kaydedilir."
+                android:text="Ses kaynağı (cihaz sesi, mikrofon, ikisi, sessiz, görüşme modu) her kayıttan önce sorulur."
                 android:textColor="@color/soluk"
                 android:textSize="12sp" />
         </LinearLayout>

@@ -82,7 +82,41 @@ class KayitServisi : LifecycleService() {
                 n.alpha = if (k.duraklatildi) 0.3f else if (n.alpha < 1f) 1f else 0.35f
             }
             bildirimGuncelle(sure)
+            gorusmeKontrol(k)
             ana.postDelayed(this, 500)
+        }
+    }
+
+    private var gorusmeModu = false
+    private var gorusmeUyarildi = false
+    private var sessizlikUyarildi = false
+    private var gorusmeBaslangic = 0L
+
+    /** Görüşme sırasında ses alınamıyorsa kullanıcıyı bir kere uyarır. */
+    private fun gorusmeKontrol(k: Kaydedici) {
+        val am = getSystemService(android.media.AudioManager::class.java)
+        val gorusmede = am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION ||
+            am.mode == android.media.AudioManager.MODE_IN_CALL
+        if (!gorusmede) { gorusmeBaslangic = 0L; return }
+        val simdi = System.currentTimeMillis()
+        if (gorusmeBaslangic == 0L) gorusmeBaslangic = simdi
+        if (!gorusmeModu && !gorusmeUyarildi) {
+            gorusmeUyarildi = true
+            panelUyari("Görüşme: ses için Görüşme modu")
+            mesaj("Görüşme algılandı. Sesin kaydedilmesi için kaydı \"Görüşme modu\" ile başlatın.")
+        } else if (gorusmeModu && !sessizlikUyarildi && simdi - gorusmeBaslangic > 6000 &&
+            simdi - k.sonSesliAnMs > 6000) {
+            sessizlikUyarildi = true
+            panelUyari("Görüşmede ses alınamıyor")
+            mesaj("Görüşmede ses alınamıyor. Erişilebilirlik ayarında Görüşme modunun açık olduğunu kontrol edin; karşı tarafın sesi için hoparlörü açın.")
+        }
+    }
+
+    private fun panelUyari(yazi: String) {
+        panel?.findViewById<TextView>(R.id.uyariYazi)?.let {
+            it.text = yazi
+            it.visibility = View.VISIBLE
+            ana.postDelayed({ it.visibility = View.GONE }, 8000)
         }
     }
 
@@ -110,7 +144,11 @@ class KayitServisi : LifecycleService() {
         kanallariOlustur()
         val ayar = Ayarlar(this)
         val kameraAcik = ayar.kamera && izinVar(Manifest.permission.CAMERA) && Settings.canDrawOverlays(this)
-        val sesIzni = izinVar(Manifest.permission.RECORD_AUDIO)
+        val kaynak = ayar.sesKaynagi
+        gorusmeModu = kaynak == "gorusme"
+        val icSesIste = kaynak == "cihaz" || kaynak == "ikisi" || kaynak == "gorusme"
+        val mikIste = kaynak == "mikrofon" || kaynak == "ikisi" || kaynak == "gorusme"
+        val sesIzni = izinVar(Manifest.permission.RECORD_AUDIO) && (icSesIste || mikIste)
 
         var tur = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -156,7 +194,7 @@ class KayitServisi : LifecycleService() {
             dosyaUri = uri
             val pfd = contentResolver.openFileDescriptor(uri, "rw") ?: throw IllegalStateException("Dosya açılamadı")
 
-            val k = Kaydedici(p, w, h, metrik.densityDpi, ayar.fps, bit, pfd, sesIzni)
+            val k = Kaydedici(p, w, h, metrik.densityDpi, ayar.fps, bit, pfd, sesIzni, icSesIste, mikIste, gorusmeModu)
             kaydedici = k
             k.baslat()
             calisiyorMu = true
@@ -170,7 +208,7 @@ class KayitServisi : LifecycleService() {
                 k.icSesVar -> "sadece telefon sesi"
                 k.mikrofonVar -> "sadece mikrofon"
                 else -> "sessiz"
-            }
+            } + if (gorusmeModu) ", görüşme modu" else ""
             mesaj("Kayıt başladı ($sesBilgi)")
         } catch (e: Exception) {
             mesaj("Kayıt başlatılamadı: ${e.message}")

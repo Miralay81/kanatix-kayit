@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="erisim_adi">Kanatix Kayıt – Görüşme modu</string>
+    <string name="erisim_aciklama">WhatsApp ve telefon görüşmelerinde ekran kaydına sesinizin girebilmesi için gereklidir. Ekrandaki hiçbir bilgiyi okumaz veya göndermez.</string>
+</resources>

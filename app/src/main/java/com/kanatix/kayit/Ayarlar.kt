@@ -21,6 +21,11 @@ class Ayarlar(ctx: Context) {
         get() = p.getBoolean("yatay", false)
         set(v) = p.edit().putBoolean("yatay", v).apply()
 
+    /** cihaz, mikrofon, ikisi, sessiz, gorusme */
+    var sesKaynagi: String
+        get() = p.getString("sesKaynagi", "ikisi") ?: "ikisi"
+        set(v) = p.edit().putString("sesKaynagi", v).apply()
+
     var kamera: Boolean
         get() = p.getBoolean("kamera", false)
         set(v) = p.edit().putBoolean("kamera", v).apply()

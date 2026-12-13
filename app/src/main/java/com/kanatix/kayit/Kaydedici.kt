@@ -33,6 +33,9 @@ class Kaydedici(
     private val bitHizi: Int,
     private val pfd: ParcelFileDescriptor,
     sesIzni: Boolean,
+    private val icSesIste: Boolean,
+    private val mikIste: Boolean,
+    private val gorusmeModu: Boolean,
 ) {
     companion object {
         private const val ETIKET = "KanatixKaydedici"
@@ -101,8 +104,12 @@ class Kaydedici(
     var hata: String? = null
         private set
 
+    /** Son sesli (gürültü üstü) örneğin zamanı, ms. Görüşmede sessizlik uyarısı için. */
+    @Volatile var sonSesliAnMs = System.currentTimeMillis()
+        private set
+
     init {
-        sesVar = sesIzni && sesKaynaklariniHazirla()
+        sesVar = sesIzni && (icSesIste || mikIste) && sesKaynaklariniHazirla()
     }
 
     private fun simdiUs() = System.nanoTime() / 1000
@@ -112,7 +119,7 @@ class Kaydedici(
         val minBuf = AudioRecord.getMinBufferSize(ORNEK_HIZI, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         val tampon = max(minBuf, CERCEVE * 4) * 4
         // Telefonun iç sesi (Android 10+)
-        try {
+        if (icSesIste) try {
             val yap = AudioPlaybackCaptureConfiguration.Builder(projeksiyon)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
                 .addMatchingUsage(AudioAttributes.USAGE_GAME)
@@ -133,11 +140,12 @@ class Kaydedici(
         } catch (e: Exception) {
             Log.w(ETIKET, "İç ses açılamadı", e)
         }
-        // Mikrofon
-        try {
+        // Mikrofon (Görüşme modunda: erişilebilirlik hizmeti açıkken görüşme sırasında da çalışan ses tanıma kaynağı)
+        if (mikIste) try {
             val mMin = AudioRecord.getMinBufferSize(ORNEK_HIZI, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val kaynak = if (gorusmeModu) MediaRecorder.AudioSource.VOICE_RECOGNITION else MediaRecorder.AudioSource.MIC
             val r = AudioRecord(
-                MediaRecorder.AudioSource.MIC, ORNEK_HIZI, AudioFormat.CHANNEL_IN_MONO,
+                kaynak, ORNEK_HIZI, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT, max(mMin, CERCEVE * 2) * 4
             )
             if (r.state == AudioRecord.STATE_INITIALIZED) mikKayit = r else r.release()
@@ -348,13 +356,17 @@ class Kaydedici(
                         eosZamani = System.currentTimeMillis()
                     }
                 } else if (n > 0 && !duraklatildi) {
+                    var tepe = 0
                     for (i in 0 until n) {
                         val m = if (mik != null) mikBuf[i].toInt() else 0
                         val l = if (i * 2 < icOkunan) icBuf[i * 2].toInt() else 0
                         val r = if (i * 2 + 1 < icOkunan) icBuf[i * 2 + 1].toInt() else 0
                         karisik[i * 2] = kirp(l + m)
                         karisik[i * 2 + 1] = kirp(r + m)
+                        val a = kotlin.math.abs(l + m)
+                        if (a > tepe) tepe = a
                     }
+                    if (tepe > 600) sonSesliAnMs = System.currentTimeMillis()
                     val g = kod.dequeueInputBuffer(10_000)
                     if (g >= 0) {
                         val gb = kod.getInputBuffer(g)!!

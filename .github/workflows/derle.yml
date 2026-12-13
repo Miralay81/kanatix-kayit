@@ -79,14 +79,16 @@ jobs:
           name: ${{ steps.surum.outputs.dosya }}
           path: cikti/*.apk
 
-      - name: Güncelleme dosyalarını yayınla (indir/ + surum.json)
-        if: steps.imza.outputs.kalici == 'evet'
+      - name: APK'yı indir/ klasörüne koy (otomatik güncelleme sadece kalıcı anahtarla)
         run: |
           mkdir -p indir
           cp cikti/*.apk indir/KanatixKayit.apk
-          printf '{"surumKodu": %s, "surum": "%s", "dosya": "indir/KanatixKayit.apk"}\n' "${{ steps.surum.outputs.kod }}" "${{ steps.surum.outputs.ad }}" > surum.json
+          if [ "${{ steps.imza.outputs.kalici }}" = "evet" ]; then
+            printf '{"surumKodu": %s, "surum": "%s", "dosya": "indir/KanatixKayit.apk"}\n' "${{ steps.surum.outputs.kod }}" "${{ steps.surum.outputs.ad }}" > surum.json
+            git add surum.json
+          fi
           git config user.name "Kanatix Derleyici"
           git config user.email "actions@github.com"
-          git add indir/KanatixKayit.apk surum.json
+          git add indir/KanatixKayit.apk
           git commit -m "Sürüm v${{ steps.surum.outputs.ad }} yayınlandı [skip ci]" || echo "Değişiklik yok"
           git push
