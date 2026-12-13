@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.kanatix.kayit.arama.AramaServisi
+import com.kanatix.kayit.arama.Birlestirici
 
 /**
  * Ekranda görünmeyen ara ekran: bildirimden "Ses + görüntü" denince
