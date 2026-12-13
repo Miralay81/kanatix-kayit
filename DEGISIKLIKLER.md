@@ -1,6 +1,7 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [ ] 2026-12-13 – HATA: uygulama silinip hemen yeniden kurulunca eski kaydedici eski belirteçle çalışmaya devam ediyor; "çalışıyor" görünüyor ama kayıtlar alınamıyor/uyarılar reddediliyor. Düzeltme: durum kontrolü kimlik doğrulamalı yapılsın, belirteç uyuşmazsa kaydedici otomatik yeniden başlatılsın; "Bekleyen kayıt yok" yerine gerçek hata yazılsın
 - [ ] 2026-12-13 – Arama Kaydedici ekranına "Tanı raporu" düğmesi: kaydedici günlüğü + bekleyen kayıtlar + durum, paylaş/kopyala (çalışıyor görünüp kaydetmeme sorununu bulmak için)
 - [ ] 2026-12-13 – Ekran kaydında mikrofon sesi kötü / arka plan gürültüsü: telefonun gürültü engelleme + otomatik seviye efektleri, yükseltme en fazla 3 kat, sessizlikte gürültü kapısı
 - [ ] 2026-12-13 – Arama kaydedici kapalı/kurulmamışsa ana ekranda kırmızı uyarı + bildirim (yeniden kurulumdan sonra eşleştirme gerektiği fark edilsin)
