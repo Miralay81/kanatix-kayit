@@ -1,6 +1,7 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [ ] 2026-12-13 – Kayıttan önce ses kaynağı sorulsun: Cihaz sesi / Mikrofon / İkisi / Sessiz (son seçim hatırlansın)
 
 ## Tamamlandı (v1.0.0 – 2026-12-05)
 - [x] 2026-12-05 – Ses: telefonun iç sesi + mikrofon birlikte kaydedilir (iç ses Android 10 ve üstünde)
