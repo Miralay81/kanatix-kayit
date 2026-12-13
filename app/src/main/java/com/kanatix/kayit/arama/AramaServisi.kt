@@ -27,8 +27,10 @@ class AramaServisi : Service() {
         const val TOPLA = "com.kanatix.kayit.TOPLA"
         private const val BASLADI = "com.kanatix.kayit.CALL_STARTED"
         private const val BITTI = "com.kanatix.kayit.CALL_ENDED"
-        private const val KAYDET = "com.kanatix.kayit.SORU_KAYDET"
+        const val KAYDET = "com.kanatix.kayit.SORU_KAYDET"
         private const val HAYIR = "com.kanatix.kayit.SORU_HAYIR"
+        /** Görüntülü: sesi kaydedici alır, görüntüyü ekran kaydı; görüşme bitince birleştirilir. */
+        const val GORUNTU_BEKLIYOR = "goruntuBekliyor"
         const val KANAL_SORU = "arama_soru"
         private const val SORU_ID = 94
 
@@ -64,10 +66,20 @@ class AramaServisi : Service() {
             stopSelf(); return START_NOT_STICKY
         }
 
+        // Bu sürüm eskiyse hiçbir şey kaydedilmez
+        if (com.kanatix.kayit.Guncellemeler.eskiMi(this)) {
+            getSystemService(NotificationManager::class.java).cancel(SORU_ID)
+            com.kanatix.kayit.Guncellemeler.bildir(this)
+            bitir(); return START_NOT_STICKY
+        }
+
         // Kaydediciden gelen uyarılar belirteçle doğrulanır
         if (eylem == KAYDET || eylem == HAYIR) {
             getSystemService(NotificationManager::class.java).cancel(SORU_ID)
             if (eylem == HAYIR) { bitir(); return START_NOT_STICKY }
+            if (intent?.getBooleanExtra(GORUNTU_BEKLIYOR, false) == true) {
+                getSharedPreferences("arama", MODE_PRIVATE).edit().putBoolean(GORUNTU_BEKLIYOR, true).apply()
+            }
             Thread {
                 val ad = try { Kabuk.simdiKaydet(this) } catch (_: Exception) { "" }
                 if (ad.isNotEmpty()) {
@@ -86,14 +98,26 @@ class AramaServisi : Service() {
             BASLADI -> {
                 // Boş kayıt adı: internet görüşmesi, önce kullanıcıya soruluyor
                 if (intent?.getStringExtra("recfile").isNullOrEmpty()) {
-                    soruGoster(intent?.getStringExtra("app"))
-                    bitir()
+                    val paket = intent?.getStringExtra("app")
+                    getSharedPreferences("arama", MODE_PRIVATE).edit().putBoolean(GORUNTU_BEKLIYOR, false).apply()
+                    Thread {
+                        soruGoster(paket, Kamera.kullaniliyorMu(this))
+                        bitir()
+                    }.start()
                 }
             }
             BITTI, TOPLA -> Thread {
                 getSystemService(NotificationManager::class.java).cancel(SORU_ID)
                 Thread.sleep(800)
+                val goruntulu = getSharedPreferences("arama", MODE_PRIVATE).getBoolean(GORUNTU_BEKLIYOR, false)
+                if (goruntulu) ekranKaydiniBitir()
                 val sonuclar = AramaKaydi.hepsiniAl(this)
+                if (goruntulu && sonuclar.isNotEmpty()) {
+                    getSharedPreferences("arama", MODE_PRIVATE).edit().putBoolean(GORUNTU_BEKLIYOR, false).apply()
+                    try { getSystemService(NotificationManager::class.java).notify(ID, on("Görüntü ve ses birleştiriliyor…")) } catch (_: Exception) { }
+                    val birlesik = Birlestirici.gorusmeVideosu(this, sonuclar.last())
+                    if (birlesik != null) bittiBildirimi(birlesik, video = true)
+                }
                 sonuclar.forEach { bittiBildirimi(it) }
                 bitir()
             }.start()
@@ -102,7 +126,22 @@ class AramaServisi : Service() {
         return START_NOT_STICKY
     }
 
-    private fun soruGoster(paket: String?) {
+    /** Görüntülü görüşmede ekran kaydını durdurur ve bitmesini bekler. */
+    private fun ekranKaydiniBitir() {
+        if (com.kanatix.kayit.KayitServisi.calisiyorMu) {
+            try {
+                startService(Intent(this, com.kanatix.kayit.KayitServisi::class.java)
+                    .setAction(com.kanatix.kayit.KayitServisi.EYLEM_DURDUR))
+            } catch (_: Exception) { }
+        }
+        repeat(60) {
+            if (!com.kanatix.kayit.KayitServisi.calisiyorMu &&
+                getSharedPreferences("arama", MODE_PRIVATE).getString(Birlestirici.VIDEO_URI, null) != null) return
+            Thread.sleep(250)
+        }
+    }
+
+    private fun soruGoster(paket: String?, goruntulu: Boolean) {
         val uygulama = paket?.let {
             try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() } catch (_: Exception) { it }
         } ?: "İnternet"
@@ -110,15 +149,24 @@ class AramaServisi : Service() {
             this, kod, Intent(this, AramaServisi::class.java).setAction(eylem),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        // "Ses + görüntü": önce sesi başlatır, sonra Android'in ekran kaydı onayını açar
+        val goruntuNiyet = PendingIntent.getActivity(
+            this, 23,
+            Intent(this, com.kanatix.kayit.EkranIzniActivity::class.java)
+                .putExtra(com.kanatix.kayit.EkranIzniActivity.EKSTRA_GORUSME, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         val n = NotificationCompat.Builder(this, KANAL_SORU)
             .setSmallIcon(R.drawable.ic_bildirim)
-            .setContentTitle("$uygulama görüşmesi")
-            .setContentText("Kaydetmek istiyor musun?")
+            .setContentTitle(if (goruntulu) "$uygulama görüntülü görüşmesi" else "$uygulama görüşmesi")
+            .setContentText("Görüşme kaydedilsin mi?")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setAutoCancel(true)
             .setTimeoutAfter(10 * 60 * 1000L)
-            .addAction(0, "Kaydet", niyet(KAYDET, 21))
+            .addAction(0, "Ses + görüntü", goruntuNiyet)
+            .addAction(0, if (goruntulu) "Sadece ses" else "Kaydet", niyet(KAYDET, 21))
             .addAction(0, "Hayır", niyet(HAYIR, 22))
             .build()
         try { getSystemService(NotificationManager::class.java).notify(SORU_ID, n) } catch (_: SecurityException) { }
@@ -129,7 +177,7 @@ class AramaServisi : Service() {
         stopSelf()
     }
 
-    private fun bittiBildirimi(s: AramaKaydi.Sonuc) {
+    private fun bittiBildirimi(s: AramaKaydi.Sonuc, video: Boolean = false) {
         val dinle = PendingIntent.getActivity(
             this, s.uri.hashCode(),
             Intent(this, OynaticiActivity::class.java).setData(s.uri)
@@ -139,17 +187,17 @@ class AramaServisi : Service() {
         )
         val liste = PendingIntent.getActivity(
             this, 7,
-            Intent(this, KayitlarActivity::class.java).putExtra(KayitlarActivity.EKSTRA_GORUSME, true)
+            Intent(this, KayitlarActivity::class.java).putExtra(KayitlarActivity.EKSTRA_GORUSME, !video)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(this, KANAL_BITTI)
             .setSmallIcon(R.drawable.ic_bildirim)
-            .setContentTitle("Görüşme kaydedildi")
+            .setContentTitle(if (video) "Görüntülü görüşme kaydedildi" else "Görüşme kaydedildi")
             .setContentText(s.ad)
             .setAutoCancel(true)
             .setContentIntent(dinle)
-            .addAction(0, "Görüşmelerim", liste)
+            .addAction(0, if (video) "Kayıtlarım" else "Görüşmelerim", liste)
             .build()
         try { getSystemService(NotificationManager::class.java).notify(s.uri.hashCode(), n) } catch (_: SecurityException) { }
     }

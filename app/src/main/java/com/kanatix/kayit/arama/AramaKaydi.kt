@@ -20,7 +20,7 @@ object AramaKaydi {
     private const val ETIKET = "KanatixArama"
     const val KLASOR = "Recordings/Kanatix Kayıt/Görüşmeler"
 
-    data class Sonuc(val ad: String, val uri: Uri)
+    data class Sonuc(val ad: String, val uri: Uri, val baslangic: Long)
 
     @Synchronized
     fun hepsiniAl(ctx: Context): List<Sonuc> {
@@ -75,7 +75,7 @@ object AramaKaydi {
             return null
         }
         cr.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
-        return Sonuc(ad, uri)
+        return Sonuc(ad, uri, baslangic)
     }
 
     private fun uygulamaAdi(ctx: Context, paket: String): String = when (paket) {

@@ -41,6 +41,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.LifecycleService
+import com.kanatix.kayit.arama.Birlestirici
 import kotlin.math.abs
 
 class KayitServisi : LifecycleService() {
@@ -52,6 +53,7 @@ class KayitServisi : LifecycleService() {
         const val EYLEM_DURDUR = "com.kanatix.kayit.DURDUR"
         const val EKSTRA_KOD = "kod"
         const val EKSTRA_VERI = "veri"
+        const val EKSTRA_GORUSME = "gorusme"
         private const val KANAL = "kayit"
         private const val KANAL_BITTI = "kayit_bitti"
         private const val BILDIRIM_ID = 81
@@ -141,8 +143,18 @@ class KayitServisi : LifecycleService() {
     private fun izinVar(izin: String) =
         ContextCompat.checkSelfPermission(this, izin) == PackageManager.PERMISSION_GRANTED
 
+    private var gorusmeKaydi = false
+    private var baslangicMs = 0L
+
     private fun baslat(intent: Intent) {
         if (calisiyorMu) return
+        if (Guncellemeler.eskiMi(this)) {
+            mesaj("Bu sürüm artık kullanılamaz. Lütfen güncelleyin.")
+            Guncellemeler.bildir(this)
+            stopSelf(); return
+        }
+        gorusmeKaydi = intent.getBooleanExtra(EKSTRA_GORUSME, false)
+        baslangicMs = System.currentTimeMillis()
         kanallariOlustur()
         val ayar = Ayarlar(this)
         val kameraAcik = ayar.kamera && izinVar(Manifest.permission.CAMERA) && Settings.canDrawOverlays(this)
@@ -256,6 +268,13 @@ class KayitServisi : LifecycleService() {
                 } catch (_: Exception) { }
             }
             ana.post {
+                if (tamam && gorusmeKaydi && uri != null) {
+                    getSharedPreferences("arama", MODE_PRIVATE).edit()
+                        .putString(Birlestirici.VIDEO_URI, uri.toString())
+                        .putLong(Birlestirici.VIDEO_BAS, baslangicMs)
+                        .putString(Birlestirici.VIDEO_AD, dosyaAdi)
+                        .apply()
+                }
                 if (tamam) {
                     mesaj("Kayıt kaydedildi: $dosyaAdi")
                     bittiBildirimi()
@@ -521,9 +540,10 @@ class KayitServisi : LifecycleService() {
     }
 }
 
-fun Context.kayitServisiniBaslat(kod: Int, veri: Intent) {
+fun Context.kayitServisiniBaslat(kod: Int, veri: Intent, gorusme: Boolean = false) {
     val i = Intent(this, KayitServisi::class.java)
         .setAction(KayitServisi.EYLEM_BASLAT)
+        .putExtra(KayitServisi.EKSTRA_GORUSME, gorusme)
         .putExtra(KayitServisi.EKSTRA_KOD, kod)
         .putExtra(KayitServisi.EKSTRA_VERI, veri)
     ContextCompat.startForegroundService(this, i)

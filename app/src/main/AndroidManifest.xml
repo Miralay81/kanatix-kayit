@@ -52,6 +52,24 @@
             android:exported="false" />
 
         <activity
+            android:name=".GuncellemeActivity"
+            android:excludeFromRecents="false"
+            android:exported="false"
+            android:launchMode="singleTask" />
+
+        <activity
+            android:name=".EkranIzniActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Tema.Kanatix.Saydam" />
+
+        <service
+            android:name=".GuncellemeIsi"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity
             android:name=".DuzenleActivity"
             android:exported="false"
             android:theme="@style/Tema.Kanatix.Oynatici" />

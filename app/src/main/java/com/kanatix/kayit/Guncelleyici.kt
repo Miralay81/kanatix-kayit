@@ -1,158 +1,124 @@
 package com.kanatix.kayit
 
+import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
+import android.app.job.JobService
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.FileProvider
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.app.NotificationCompat
 import org.json.JSONObject
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Zorunlu otomatik güncelleme: GitHub'daki surum.json'a bakar,
- * yeni sürüm varsa APK'yı indirip kurulum ekranını açar ("sonra" seçeneği yok).
+ * Zorunlu güncelleme. GitHub'daki surum.json'da daha yeni bir sürüm varsa
+ * bu sürüm "eski" sayılır ve hiçbir özellik çalışmaz; tek seçenek güncellemek.
  */
-class Guncelleyici(private val akt: AppCompatActivity) {
+object Guncellemeler {
+    const val TABAN = "https://raw.githubusercontent.com/Miralay81/kanatix-kayit/main/"
+    private const val IS_ID = 4402
+    private const val BILDIRIM_ID = 95
+    private const val KANAL = "guncelleme"
 
-    companion object {
-        private const val TABAN = "https://raw.githubusercontent.com/Miralay81/kanatix-kayit/main/"
+    private fun p(ctx: Context) = ctx.getSharedPreferences("guncelleme", Context.MODE_PRIVATE)
+
+    /** Bu sürüm artık kullanılamaz mı? (en son kontrol edilen bilgiye göre) */
+    fun eskiMi(ctx: Context) = p(ctx).getInt("yeniKod", 0) > BuildConfig.VERSION_CODE
+    fun yeniSurum(ctx: Context) = p(ctx).getString("yeniAd", "") ?: ""
+    fun dosya(ctx: Context) = p(ctx).getString("dosya", "indir/KanatixKayit.apk") ?: "indir/KanatixKayit.apk"
+
+    /** İnternetten kontrol eder. Yeni sürüm varsa true. Ana iş parçacığında çağırmayın. */
+    fun kontrolEt(ctx: Context): Boolean {
+        return try {
+            val b = URL(TABAN + "surum.json?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+            b.connectTimeout = 8000; b.readTimeout = 8000; b.useCaches = false
+            val json = JSONObject(b.inputStream.bufferedReader().use { it.readText() })
+            val kod = json.optInt("surumKodu", 0)
+            p(ctx).edit()
+                .putInt("yeniKod", kod)
+                .putString("yeniAd", json.optString("surum"))
+                .putString("dosya", json.optString("dosya", "indir/KanatixKayit.apk"))
+                .apply()
+            val eski = kod > BuildConfig.VERSION_CODE
+            if (eski) hepsiniDurdur(ctx)
+            eski
+        } catch (_: Exception) {
+            eskiMi(ctx)
+        }
     }
 
-    private var pencere: AlertDialog? = null
-    private var inenDosya: File? = null
-    private var yeniSurum = ""
+    /** Eski sürümde çalışan her şeyi durdurur. */
+    private fun hepsiniDurdur(ctx: Context) {
+        try {
+            if (KayitServisi.calisiyorMu)
+                ctx.startService(Intent(ctx, KayitServisi::class.java).setAction(KayitServisi.EYLEM_DURDUR))
+        } catch (_: Exception) { }
+        try { com.kanatix.kayit.arama.Kabuk.kapat(ctx) } catch (_: Exception) { }
+    }
 
-    fun kontrolEt() {
+    /** Güncel sürümdeysek eski "güncelleme var" bildirimini kaldırır. */
+    fun bildirimiKaldir(ctx: Context) {
+        if (!eskiMi(ctx)) ctx.getSystemService(NotificationManager::class.java).cancel(BILDIRIM_ID)
+    }
+
+    /** Eskiyse güncelleme ekranını açar ve true döner. Ekranların onResume'unda çağrılır. */
+    fun engelle(akt: Activity): Boolean {
+        if (!eskiMi(akt)) { bildirimiKaldir(akt); return false }
+        if (akt is GuncellemeActivity) return false
+        akt.startActivity(Intent(akt, GuncellemeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        akt.finish()
+        return true
+    }
+
+    /** Arka planda kontrol edip eskiyse güncelleme ekranına geçer. */
+    fun arkadaKontrol(akt: Activity) {
         Thread {
-            try {
-                val json = JSONObject(oku(TABAN + "surum.json?t=" + System.currentTimeMillis()))
-                val kod = json.optInt("surumKodu", 0)
-                if (kod > BuildConfig.VERSION_CODE) {
-                    yeniSurum = json.optString("surum")
-                    val dosya = json.optString("dosya", "indir/KanatixKayit.apk")
-                    akt.runOnUiThread { indirmePenceresi() }
-                    indir(TABAN + dosya + "?t=" + System.currentTimeMillis())
-                }
-            } catch (_: Exception) {
-                // İnternet yoksa sessizce geç
-            }
+            if (kontrolEt(akt)) akt.runOnUiThread { if (!akt.isFinishing) engelle(akt) }
         }.start()
     }
 
-    /** Kullanıcı ayarlardan döndüğünde kurulumu tekrar dener. */
-    fun devamEt() {
-        if (inenDosya != null) kur(otomatik = false)
+    fun bildir(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(KANAL, "Güncelleme", NotificationManager.IMPORTANCE_HIGH))
+        val ac = PendingIntent.getActivity(
+            ctx, 11, Intent(ctx, GuncellemeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(ctx, KANAL)
+            .setSmallIcon(R.drawable.ic_bildirim)
+            .setContentTitle("Kanatix Kayıt: yeni sürüm v${yeniSurum(ctx)}")
+            .setContentText("Bu sürüm artık kullanılamaz. Güncellemek için dokunun.")
+            .setOngoing(true)
+            .setContentIntent(ac)
+            .build()
+        try { nm.notify(BILDIRIM_ID, n) } catch (_: SecurityException) { }
     }
 
-    private fun oku(adres: String): String {
-        val b = URL(adres).openConnection() as HttpURLConnection
-        b.connectTimeout = 8000; b.readTimeout = 8000
-        b.useCaches = false
-        return b.inputStream.bufferedReader().use { it.readText() }
+    /** Arka planda düzenli (yaklaşık 3 saatte bir) kontrol. */
+    fun planla(ctx: Context) {
+        val is_ = JobInfo.Builder(IS_ID, ComponentName(ctx, GuncellemeIsi::class.java))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setPeriodic(3 * 60 * 60 * 1000L)
+            .setPersisted(true)
+            .build()
+        ctx.getSystemService(JobScheduler::class.java).schedule(is_)
     }
+}
 
-    private lateinit var cubuk: ProgressBar
-    private lateinit var yazi: TextView
-
-    private fun indirmePenceresi() {
-        if (akt.isFinishing) return
-        val d = (16 * akt.resources.displayMetrics.density).toInt()
-        val kutu = LinearLayout(akt).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(d * 2, d, d * 2, 0)
-        }
-        yazi = TextView(akt).apply { text = "İndiriliyor… %0" }
-        cubuk = ProgressBar(akt, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        kutu.addView(yazi); kutu.addView(cubuk)
-        pencere = MaterialAlertDialogBuilder(akt)
-            .setTitle("Yeni sürüm: v$yeniSurum")
-            .setMessage("Kanatix Kayıt güncelleniyor. Lütfen bekleyin.")
-            .setView(kutu)
-            .setCancelable(false)
-            .show()
+class GuncellemeIsi : JobService() {
+    override fun onStartJob(params: JobParameters?): Boolean {
+        Thread {
+            if (Guncellemeler.kontrolEt(this)) Guncellemeler.bildir(this)
+            jobFinished(params, false)
+        }.start()
+        return true
     }
-
-    private fun indir(adres: String) {
-        try {
-            val b = URL(adres).openConnection() as HttpURLConnection
-            b.connectTimeout = 15000; b.readTimeout = 30000
-            val toplam = b.contentLength
-            val hedef = File(akt.cacheDir, "KanatixKayit-guncelleme.apk")
-            b.inputStream.use { giris ->
-                hedef.outputStream().use { cikis ->
-                    val tampon = ByteArray(64 * 1024)
-                    var inen = 0L
-                    var son = -1
-                    while (true) {
-                        val n = giris.read(tampon)
-                        if (n < 0) break
-                        cikis.write(tampon, 0, n)
-                        inen += n
-                        if (toplam > 0) {
-                            val yuzde = (inen * 100 / toplam).toInt()
-                            if (yuzde != son) {
-                                son = yuzde
-                                akt.runOnUiThread {
-                                    if (::cubuk.isInitialized) { cubuk.progress = yuzde; yazi.text = "İndiriliyor… %$yuzde" }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            inenDosya = hedef
-            akt.runOnUiThread { kur(otomatik = true) }
-        } catch (e: Exception) {
-            akt.runOnUiThread {
-                pencere?.dismiss()
-                MaterialAlertDialogBuilder(akt)
-                    .setTitle("Güncelleme indirilemedi")
-                    .setMessage("İnternet bağlantınızı kontrol edin.")
-                    .setCancelable(false)
-                    .setPositiveButton("Tekrar dene") { _, _ -> kontrolEt() }
-                    .show()
-            }
-        }
-    }
-
-    private fun kur(otomatik: Boolean) {
-        val dosya = inenDosya ?: return
-        if (akt.isFinishing) return
-        pencere?.dismiss()
-        if (!akt.packageManager.canRequestPackageInstalls()) {
-            pencere = MaterialAlertDialogBuilder(akt)
-                .setTitle("Kurulum izni gerekli")
-                .setMessage("Güncellemeyi kurmak için açılan ekranda \"Bu kaynaktan izin ver\" seçeneğini açın, sonra geri dönün.")
-                .setCancelable(false)
-                .setPositiveButton("Ayarları aç") { _, _ ->
-                    akt.startActivity(
-                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + akt.packageName))
-                    )
-                }
-                .show()
-            return
-        }
-        pencere = MaterialAlertDialogBuilder(akt)
-            .setTitle("Güncelleme hazır: v$yeniSurum")
-            .setMessage("Devam etmek için güncellemeyi kurun.")
-            .setCancelable(false)
-            .setPositiveButton("Kur") { _, _ -> kurulumuAc(dosya) }
-            .show()
-        if (otomatik) kurulumuAc(dosya)
-    }
-
-    private fun kurulumuAc(dosya: File) {
-        val uri = FileProvider.getUriForFile(akt, akt.packageName + ".dosyalar", dosya)
-        val i = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        try { akt.startActivity(i) } catch (_: Exception) { }
-    }
+    override fun onStopJob(params: JobParameters?): Boolean = true
 }

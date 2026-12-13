@@ -85,6 +85,7 @@ class KayitlarActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (Guncellemeler.engelle(this)) return
         if (uyarlayici.itemCount > 0) yukle()
     }
 

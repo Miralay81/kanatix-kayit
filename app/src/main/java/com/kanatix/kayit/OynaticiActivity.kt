@@ -81,6 +81,11 @@ class OynaticiActivity : AppCompatActivity() {
         savedInstanceState?.let { konum = it.getInt("konum", 0) }
     }
 
+    override fun onResume() {
+        super.onResume()
+        Guncellemeler.engelle(this)
+    }
+
     override fun onPause() {
         super.onPause()
         if (::video.isInitialized) { konum = video.currentPosition; video.pause() }

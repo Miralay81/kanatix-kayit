@@ -26,6 +26,10 @@ object Canlandirici {
     /** Kaydedici çalışmıyorsa başlatmayı dener. Hata metni ya da null döner. Ana iş parçacığında çağırmayın. */
     @Synchronized
     fun dene(ctx: Context, bildir: Boolean): String? {
+        if (com.kanatix.kayit.Guncellemeler.eskiMi(ctx)) {
+            try { Kabuk.kapat(ctx) } catch (_: Exception) { }
+            return "Bu sürüm artık kullanılamaz, lütfen güncelleyin"
+        }
         if (Kabuk.calisiyorMu()) { kapaliBildirimiKaldir(ctx); return null }
         if (!Adb.eslesmisMi(ctx)) return "Arama kaydedici henüz kurulmadı"
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
@@ -92,6 +96,7 @@ class BaslangicAlici : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             Canlandirici.planla(ctx)
+            com.kanatix.kayit.Guncellemeler.planla(ctx)
         }
     }
 }

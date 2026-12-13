@@ -106,6 +106,7 @@ class AramaKurulumActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (com.kanatix.kayit.Guncellemeler.engelle(this)) return
         durumYenile()
     }
 

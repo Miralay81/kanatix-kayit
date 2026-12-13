@@ -130,6 +130,11 @@ class DuzenleActivity : AppCompatActivity() {
         sureYazi.text = "${Zaman.sure(bas)}  —  ${Zaman.sure(son)}    (süre ${Zaman.sure(son - bas)})"
     }
 
+    override fun onResume() {
+        super.onResume()
+        Guncellemeler.engelle(this)
+    }
+
     override fun onPause() {
         super.onPause()
         video.pause(); oynatSimgesi()

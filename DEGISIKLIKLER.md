@@ -1,7 +1,10 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [ ] 2026-12-13 – Zorunlu güncelleme sertleştirme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz, lütfen yeni sürüme güncelleyin" tam ekran uyarı; eski sürümde HİÇBİR özellik çalışmaz (ekran kaydı, kutucuk, düzenleme, arama kaydedici dahil — kaydedici durdurulur); arka planda düzenli kontrol + bildirim
+
+## Tamamlandı (v1.4.0 – 2026-12-13)
+- [x] 2026-12-13 – Zorunlu güncelleme sertleştirme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz, lütfen yeni sürüme güncelleyin" tam ekran uyarı; eski sürümde HİÇBİR özellik çalışmaz (ekran kaydı, kutucuk, düzenleme, arama kaydedici dahil — kaydedici durdurulur); arka planda düzenli kontrol + bildirim
+- [x] 2026-12-13 – İnternet görüşmesi sorusunda "Ses + görüntü": bildirimden Android onayıyla ekran kaydı başlar, görüşme bitince görüntü + iki taraflı ses tek videoda birleşir (…-goruntulu.mp4); kamera açıksa başlık "görüntülü görüşmesi"
 
 ## Tamamlandı (v1.3.0 – 2026-12-13)
 - [x] 2026-12-13 – Yüzen panel: kenara doğru küçülüp ok şeklinde sekmeye dönüşsün (kaybolmasın); oka basınca düğmeler açılsın

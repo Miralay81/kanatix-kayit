@@ -34,14 +34,23 @@ class KayitKutucugu : TileService() {
             qsTile?.let { it.state = Tile.STATE_INACTIVE; it.subtitle = "Başlat"; it.updateTile() }
             return
         }
+        if (Guncellemeler.eskiMi(this)) {
+            val g = Intent(this, GuncellemeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ac(g, 1)
+            return
+        }
         // Ekran kaydı izni bir ekran ister: uygulamayı "hemen başlat" ile açar
         val niyet = Intent(this, MainActivity::class.java)
             .putExtra(MainActivity.EKSTRA_HEMEN_BASLA, true)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        ac(niyet, 0)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun ac(niyet: Intent, kod: Int) {
         if (Build.VERSION.SDK_INT >= 34) {
-            startActivityAndCollapse(PendingIntent.getActivity(this, 0, niyet, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            startActivityAndCollapse(PendingIntent.getActivity(this, kod, niyet, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         } else {
-            @Suppress("DEPRECATION")
             startActivityAndCollapse(niyet)
         }
     }

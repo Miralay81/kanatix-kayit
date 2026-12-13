@@ -30,7 +30,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var kayitDugmesi: MaterialButton
     private lateinit var durumYazi: TextView
     private val ana = Handler(Looper.getMainLooper())
-    private lateinit var guncelleyici: Guncelleyici
 
     private val izinIstegi = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         katmanIzniniKontrolEt()
@@ -82,8 +81,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, KayitlarActivity::class.java))
         }
 
-        guncelleyici = Guncelleyici(this)
-        guncelleyici.kontrolEt()
+        Guncellemeler.planla(this)
         hemenBaslaKontrol(intent)
     }
 
@@ -94,7 +92,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Kontrol merkezi kutucuğundan gelindiyse kaydı hemen başlatır. */
     private fun hemenBaslaKontrol(i: Intent?) {
-        if (i?.getBooleanExtra(EKSTRA_HEMEN_BASLA, false) == true && !KayitServisi.calisiyorMu) {
+        if (i?.getBooleanExtra(EKSTRA_HEMEN_BASLA, false) == true && !KayitServisi.calisiyorMu && !Guncellemeler.eskiMi(this)) {
             i.removeExtra(EKSTRA_HEMEN_BASLA)
             izinleriIste()
         }
@@ -102,8 +100,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (Guncellemeler.engelle(this)) return
+        Guncellemeler.arkadaKontrol(this)
         durumuGuncelle()
-        guncelleyici.devamEt()
         aramaDurumu()
     }
 

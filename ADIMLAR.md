@@ -1,5 +1,10 @@
 # Adım Günlüğü
 
+## v1.4.0 – 2026-12-13
+- Zorunlu güncelleme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz" tam ekranı; ekran kaydı, kutucuk, düzenleme ve arama kaydedici durur; arka planda ~3 saatte bir kontrol + bildirim
+- Görüntülü görüşme: bildirimde "Ses + görüntü" → Android onayı → ekran kaydı; görüşme bitince görüntü ile iki taraflı ses birleşir
+- Neden: kullanıcı eski sürümün kullanılmamasını ve görüntülü görüşmeleri uygulamayı açmadan kaydetmeyi istedi
+
 ## v1.3.0 – 2026-12-13
 - Yüzen panel kenarda küçük oka dönüşür, oka basınca düğmeler açılır (4 sn sonra yine küçülür)
 - Kontrol merkezine "Kanatix Kayıt" kutucuğu (başlat/durdur)
