@@ -3,7 +3,13 @@
 ## Bekleyen (derlenmedi)
 - [ ] 2026-12-13 – Ses kaynağı seçimi kaldırılsın: her kayıtta hepsi açık (cihaz sesi + mikrofon + görüşme modu); erişilebilirlik kapalıysa ilk açılışta rehber
 - [ ] 2026-12-13 – Mikrofon sesi kısık (WhatsApp'ta kendi sesi): otomatik ses yükseltme (kısık sesi yükseltir, bağırınca patlatmaz)
-- [ ] 2026-12-13 – Görüşme kaydı 2 (Kablosuz hata ayıklama, deneysel): hoparlörsüz iki taraf; WhatsApp (Android 14+) + normal telefon görüşmeleri; tek seferlik eşleştirme ekranı; telefon desteklemezse 1. yönteme düşer (örnek: açık kaynak JemRec, Apache 2.0) — sorular cevaplanınca netleşecek
+- [ ] 2026-12-13 – Otomatik arama kaydedici (kablosuz hata ayıklama yöntemi, JemRec örneği): hoparlörsüz iki taraf; normal telefon + WhatsApp görüşmeleri
+  - Ekran kaydından ayrı, sadece ses; her görüşme otomatik kaydedilir (cevaplanınca başlar)
+  - Kayıt yeri: Kanatix Kayıt/Görüşmeler, ad: cakir-YYYY-AA-GG_SS-DD-KişiAdı.m4a (rehber izni ile; Türkiye saati)
+  - Tek seferlik kurulum rehberi: Geliştirici seçenekleri + USB/Kablosuz hata ayıklama + eşleştirme kodu
+  - Kullanıcı banka uygulamalarındaki olası hata ayıklama sorununu kabul etti
+  - Kayıtlarım ekranında "Görüşmeler" sekmesi (dinle, paylaş, sil)
+  - Önce JemRec ile telefonda iki taraf geliyor mu denenecek
 
 ## Tamamlandı (v1.1.0 – 2026-12-13)
 - [x] 2026-12-13 – Kayıttan önce ses kaynağı sorulsun: Cihaz sesi / Mikrofon / İkisi / Sessiz (son seçim hatırlansın)
