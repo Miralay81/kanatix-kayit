@@ -1,7 +1,7 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [ ] 2026-12-13 – Görüşme kaydı 2 (Kablosuz hata ayıklama, deneysel): Android 14+ WhatsApp görüşmesinin iki tarafı; tek seferlik eşleştirme ekranı; telefon desteklemezse 1. yönteme düşer
+- [ ] 2026-12-13 – Görüşme kaydı 2 (Kablosuz hata ayıklama, deneysel): hoparlörsüz iki taraf; WhatsApp (Android 14+) + normal telefon görüşmeleri; tek seferlik eşleştirme ekranı; telefon desteklemezse 1. yönteme düşer (örnek: açık kaynak JemRec, Apache 2.0) — sorular cevaplanınca netleşecek
 
 ## Tamamlandı (v1.1.0 – 2026-12-13)
 - [x] 2026-12-13 – Kayıttan önce ses kaynağı sorulsun: Cihaz sesi / Mikrofon / İkisi / Sessiz (son seçim hatırlansın)
