@@ -2,6 +2,9 @@
 
 ## Bekleyen (derlenmedi)
 - [ ] 2026-12-13 – Kayıttan önce ses kaynağı sorulsun: Cihaz sesi / Mikrofon / İkisi / Sessiz (son seçim hatırlansın)
+- [ ] 2026-12-13 – Görüşme kaydı 1 (erişilebilirlik hizmeti): WhatsApp/telefon görüşmesinde sizin sesiniz kaydedilir; karşı taraf hoparlör açıksa. Kurulum rehberi ekranı (kısıtlı ayarlara izin + hizmeti açma)
+- [ ] 2026-12-13 – Görüşme kaydı 2 (Kablosuz hata ayıklama, deneysel): Android 14+ WhatsApp görüşmesinin iki tarafı; tek seferlik eşleştirme ekranı; telefon desteklemezse 1. yönteme düşer
+- [ ] 2026-12-13 – Ses kaynağı seçimine "Görüşme modu" eklensin; görüşmede ses gelmiyorsa ekranda uyarı
 
 ## Tamamlandı (v1.0.0 – 2026-12-05)
 - [x] 2026-12-05 – Ses: telefonun iç sesi + mikrofon birlikte kaydedilir (iç ses Android 10 ve üstünde)
