@@ -1,6 +1,8 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [ ] 2026-12-13 – Ekran kaydında mikrofon sesi kötü / arka plan gürültüsü: telefonun gürültü engelleme + otomatik seviye efektleri, yükseltme en fazla 3 kat, sessizlikte gürültü kapısı
+- [ ] 2026-12-13 – Arama kaydedici kapalı/kurulmamışsa ana ekranda kırmızı uyarı + bildirim (yeniden kurulumdan sonra eşleştirme gerektiği fark edilsin)
 
 ## Tamamlandı (v1.4.0 – 2026-12-13)
 - [x] 2026-12-13 – Zorunlu güncelleme sertleştirme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz, lütfen yeni sürüme güncelleyin" tam ekran uyarı; eski sürümde HİÇBİR özellik çalışmaz (ekran kaydı, kutucuk, düzenleme, arama kaydedici dahil — kaydedici durdurulur); arka planda düzenli kontrol + bildirim
