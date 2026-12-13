@@ -1,6 +1,7 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [ ] 2026-12-13 – Zorunlu güncelleme sertleştirme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz, lütfen yeni sürüme güncelleyin" tam ekran uyarı; eski sürümde ekran kaydı, kutucuk ve düzenleme çalışmaz; arka planda da düzenli kontrol + bildirim
 
 ## Tamamlandı (v1.3.0 – 2026-12-13)
 - [x] 2026-12-13 – Yüzen panel: kenara doğru küçülüp ok şeklinde sekmeye dönüşsün (kaybolmasın); oka basınca düğmeler açılsın
