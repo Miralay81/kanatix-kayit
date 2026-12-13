@@ -1,6 +1,8 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [ ] 2026-12-13 – Ses kaynağı seçimi kaldırılsın: her kayıtta hepsi açık (cihaz sesi + mikrofon + görüşme modu); erişilebilirlik kapalıysa ilk açılışta rehber
+- [ ] 2026-12-13 – Mikrofon sesi kısık (WhatsApp'ta kendi sesi): otomatik ses yükseltme (kısık sesi yükseltir, bağırınca patlatmaz)
 - [ ] 2026-12-13 – Görüşme kaydı 2 (Kablosuz hata ayıklama, deneysel): hoparlörsüz iki taraf; WhatsApp (Android 14+) + normal telefon görüşmeleri; tek seferlik eşleştirme ekranı; telefon desteklemezse 1. yönteme düşer (örnek: açık kaynak JemRec, Apache 2.0) — sorular cevaplanınca netleşecek
 
 ## Tamamlandı (v1.1.0 – 2026-12-13)
