@@ -18,6 +18,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.kanatix.kayit.KayitlarActivity
 import com.kanatix.kayit.R
+import com.kanatix.kayit.kenarBosluklari
 
 /** Arama kaydedici kurulum ve durum ekranı. */
 class AramaKurulumActivity : AppCompatActivity() {
@@ -38,6 +39,7 @@ class AramaKurulumActivity : AppCompatActivity() {
             setPadding(dp(18), dp(18), dp(18), dp(24))
         }
         setContentView(ScrollView(this).apply { addView(kok) })
+        kenarBosluklari()
 
         yazi("Arama Kaydedici", 24f, R.color.altin, kalin = true)
         yazi("Telefon ve WhatsApp görüşmelerini hoparlörsüz, iki tarafıyla otomatik kaydeder. " +

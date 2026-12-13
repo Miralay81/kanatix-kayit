@@ -78,6 +78,7 @@ class KayitServisi : LifecycleService() {
             val k = kaydedici ?: return
             val sure = Zaman.sure(k.gecenSureMs())
             panel?.findViewById<TextView>(R.id.sureYazi)?.text = sure
+            panel?.findViewById<View>(R.id.sekmeNokta)?.alpha = if (k.duraklatildi) 0.3f else 1f
             panel?.findViewById<View>(R.id.kayitNokta)?.let { n ->
                 n.alpha = if (k.duraklatildi) 0.3f else if (n.alpha < 1f) 1f else 0.35f
             }
@@ -113,6 +114,7 @@ class KayitServisi : LifecycleService() {
     }
 
     private fun panelUyari(yazi: String) {
+        panelAc(true)
         panel?.findViewById<TextView>(R.id.uyariYazi)?.let {
             it.text = yazi
             it.visibility = View.VISIBLE
@@ -198,6 +200,7 @@ class KayitServisi : LifecycleService() {
             kaydedici = k
             k.baslat()
             calisiyorMu = true
+            KayitKutucugu.guncelle(this)
 
             if (Settings.canDrawOverlays(this)) panelGoster()
             if (kameraAcik) kameraGoster()
@@ -269,6 +272,7 @@ class KayitServisi : LifecycleService() {
 
     private fun temizle() {
         calisiyorMu = false
+        KayitKutucugu.guncelle(this)
         ana.removeCallbacks(sayac)
         katmanlariKaldir()
         try { projeksiyon?.stop() } catch (_: Exception) { }
@@ -302,15 +306,49 @@ class KayitServisi : LifecycleService() {
         wm = pencere
         val v = LayoutInflater.from(this).inflate(R.layout.yuzen_panel, null)
         val lp = katmanParam(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT)
-            .apply { x = dp(8); y = dp(140) }
+            .apply { x = 0; y = dp(160) }
+        panelLp = lp
         v.findViewById<ImageButton>(R.id.duraklatDugme).setOnClickListener {
             val k = kaydedici ?: return@setOnClickListener
             if (k.duraklatildi) k.devam() else k.duraklat()
             panelDugmesiniGuncelle(); bildirimGuncelle(null)
+            kapanmayiErtele()
         }
         v.findViewById<ImageButton>(R.id.durdurDugme).setOnClickListener { durdur() }
-        surukle(v.findViewById(R.id.tutamak), v, lp)
-        try { pencere.addView(v, lp); panel = v } catch (_: Exception) { }
+        surukle(v.findViewById(R.id.tutamak), v, lp, sekmeMi = false)
+        surukle(v.findViewById(R.id.sekme), v, lp, sekmeMi = true)
+        try { pencere.addView(v, lp); panel = v } catch (_: Exception) { return }
+        // İlk birkaç saniye açık kalır, sonra kenarda küçük oka dönüşür
+        v.post { kenaraYapistir() }
+        kapanmayiErtele()
+    }
+
+    private var panelLp: WindowManager.LayoutParams? = null
+    private var sagda = false
+    private val kapat = Runnable { panelAc(false) }
+
+    private fun kapanmayiErtele() {
+        ana.removeCallbacks(kapat)
+        ana.postDelayed(kapat, 4000)
+    }
+
+    /** true: düğmeler görünür, false: kenarda ok. */
+    private fun panelAc(ac: Boolean) {
+        val v = panel ?: return
+        v.findViewById<View>(R.id.acikPanel).visibility = if (ac) View.VISIBLE else View.GONE
+        v.findViewById<View>(R.id.sekme).visibility = if (ac) View.GONE else View.VISIBLE
+        v.findViewById<android.widget.ImageView>(R.id.sekmeOk)
+            .setImageResource(if (sagda) R.drawable.ic_ok_sol else R.drawable.ic_ok_sag)
+        if (ac) kapanmayiErtele() else ana.removeCallbacks(kapat)
+        v.post { kenaraYapistir() }
+    }
+
+    private fun kenaraYapistir() {
+        val v = panel ?: return
+        val lp = panelLp ?: return
+        val ekranW = resources.displayMetrics.widthPixels
+        lp.x = if (sagda) (ekranW - v.width).coerceAtLeast(0) else 0
+        try { wm?.updateViewLayout(v, lp) } catch (_: Exception) { }
     }
 
     private fun panelDugmesiniGuncelle() {
@@ -320,16 +358,29 @@ class KayitServisi : LifecycleService() {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun surukle(tutamak: View, kok: View, lp: WindowManager.LayoutParams) {
-        var bx = 0; var by = 0; var tx = 0f; var ty = 0f
+    private fun surukle(tutamak: View, kok: View, lp: WindowManager.LayoutParams, sekmeMi: Boolean) {
+        var bx = 0; var by = 0; var tx = 0f; var ty = 0f; var oynadi = false
         tutamak.setOnTouchListener { _, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { bx = lp.x; by = lp.y; tx = e.rawX; ty = e.rawY; true }
+                MotionEvent.ACTION_DOWN -> { bx = lp.x; by = lp.y; tx = e.rawX; ty = e.rawY; oynadi = false; true }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - tx; val dy = e.rawY - ty
-                    if (abs(dx) > 3 || abs(dy) > 3) {
+                    if (oynadi || abs(dx) > dp(6) || abs(dy) > dp(6)) {
+                        oynadi = true
                         lp.x = bx + dx.toInt(); lp.y = by + dy.toInt()
                         try { wm?.updateViewLayout(kok, lp) } catch (_: Exception) { }
+                        ana.removeCallbacks(kapat)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (oynadi) {
+                        sagda = e.rawX > resources.displayMetrics.widthPixels / 2f
+                        if (sekmeMi) panelAc(false) else { kenaraYapistir(); kapanmayiErtele() }
+                    } else if (sekmeMi) {
+                        panelAc(true)
+                    } else {
+                        panelAc(false)
                     }
                     true
                 }
@@ -362,7 +413,7 @@ class KayitServisi : LifecycleService() {
         val lp = katmanParam(dp(120), dp(160)).apply {
             x = ekran.widthPixels - dp(132); y = dp(140)
         }
-        surukle(kutu, kutu, lp)
+        kameraSurukle(kutu, lp)
         try { pencere.addView(kutu, lp); kameraKutusu = kutu } catch (_: Exception) { return }
 
         val gelecek = ProcessCameraProvider.getInstance(this)
@@ -379,7 +430,23 @@ class KayitServisi : LifecycleService() {
         }, ContextCompat.getMainExecutor(this))
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private fun kameraSurukle(kok: View, lp: WindowManager.LayoutParams) {
+        var bx = 0; var by = 0; var tx = 0f; var ty = 0f
+        kok.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { bx = lp.x; by = lp.y; tx = e.rawX; ty = e.rawY }
+                MotionEvent.ACTION_MOVE -> {
+                    lp.x = bx + (e.rawX - tx).toInt(); lp.y = by + (e.rawY - ty).toInt()
+                    try { wm?.updateViewLayout(kok, lp) } catch (_: Exception) { }
+                }
+            }
+            true
+        }
+    }
+
     private fun katmanlariKaldir() {
+        ana.removeCallbacks(kapat)
         try { kameraSaglayici?.unbindAll() } catch (_: Exception) { }
         kameraSaglayici = null
         panel?.let { try { wm?.removeView(it) } catch (_: Exception) { } }

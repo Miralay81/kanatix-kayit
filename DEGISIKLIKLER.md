@@ -1,10 +1,13 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [ ] 2026-12-13 – Yüzen panel: kenara doğru küçülüp ok şeklinde sekmeye dönüşsün (kaybolmasın); oka basınca düğmeler açılsın
-- [ ] 2026-12-13 – Kontrol merkezine "Kanatix Kayıt" kutucuğu (başlat/durdur) + bildirimden kontrol
-- [ ] 2026-12-13 – Ekran taşması düzeltmesi: üst kısım durum çubuğunun, alt yazılar gezinme tuşlarının altında kalıyor (Android 16 kenardan kenara)
-- [ ] 2026-12-13 – Video düzenleme (oynatıcıda "Düzenle"): baştan/sondan süre kesme + görüntü kenarlarını kırpma; sonuç yeni dosya (orijinal kalır), ad: <orijinal>-duzenlendi.mp4
+
+## Tamamlandı (v1.3.0 – 2026-12-13)
+- [x] 2026-12-13 – Yüzen panel: kenara doğru küçülüp ok şeklinde sekmeye dönüşsün (kaybolmasın); oka basınca düğmeler açılsın
+- [x] 2026-12-13 – Kontrol merkezine "Kanatix Kayıt" kutucuğu (başlat/durdur) + bildirimden kontrol
+- [x] 2026-12-13 – Ekran taşması düzeltmesi: üst kısım durum çubuğunun, alt yazılar gezinme tuşlarının altında kalıyor (Android 16 kenardan kenara)
+- [x] 2026-12-13 – Video düzenleme (oynatıcıda "Düzenle"): baştan/sondan süre kesme + görüntü kenarlarını kırpma; sonuç yeni dosya (orijinal kalır), ad: <orijinal>-duzenlendi.mp4
+- [x] 2026-12-13 – İnternet görüşmelerinde (WhatsApp, Telegram, BiP, Messenger, Instagram, Signal, Viber, Meet, Teams, Zoom, Discord vb. sesli/görüntülü) önce "Kaydetmek istiyor musun?" sorulsun; telefon görüşmeleri otomatik kalsın
 
 ## Tamamlandı (v1.2.0 – 2026-12-13)
 - [x] 2026-12-13 – Kalıcı imza anahtarı eklendi (GitHub gizli ayarı IMZA); v1.2.0 kalıcı anahtarla yeniden derlendi, bundan sonra güncellemeler eskisinin üzerine kurulur

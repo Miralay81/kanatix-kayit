@@ -9,3 +9,4 @@ Kanatix Kayıt için değiştirilenler:
 - `Listener.APP_LISTENER` → Kanatix paketi (kullanılmıyor)
 - `Paths`: `/data/local/tmp/kanatix-kabuk.jar`, `.out`; kayıt dosyası öneki `kanatix_kayit_`
 - `Checks`: dosya adı düzenleri yeni öneke göre
+- `Calls`/`Main`: `KANATIX_VOIP_SOR=1` ile internet görüşmelerinde (WhatsApp vb.) önce sorulur; telefon görüşmeleri otomatik kalır

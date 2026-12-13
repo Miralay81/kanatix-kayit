@@ -1,6 +1,7 @@
 package com.kanatix.kayit
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -28,9 +29,14 @@ class OynaticiActivity : AppCompatActivity() {
         if (s.resultCode == Activity.RESULT_OK) silindi()
     }
 
+    private val duzenleyici = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { s ->
+        if (s.resultCode == Activity.RESULT_OK) setResult(Activity.RESULT_OK)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_oynatici)
+        kenarBosluklari()
         val uri = intent.data ?: run { finish(); return }
         val ad = intent.getStringExtra(EKSTRA_AD) ?: ""
 
@@ -39,6 +45,12 @@ class OynaticiActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.baslikYazi).text = ad
         findViewById<ImageButton>(R.id.geriDugme).setOnClickListener { finish() }
         findViewById<ImageButton>(R.id.paylasDugme).setOnClickListener { KayitIslemleri.paylas(this, uri) }
+        val duzenle = findViewById<ImageButton>(R.id.duzenleDugme)
+        if (uri.toString().contains("/audio/")) duzenle.visibility = View.GONE
+        duzenle.setOnClickListener {
+            video.pause()
+            duzenleyici.launch(Intent(this, DuzenleActivity::class.java).setData(uri).putExtra(EKSTRA_AD, ad))
+        }
         findViewById<ImageButton>(R.id.silDugme).setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) sil(uri)
             else MaterialAlertDialogBuilder(this)

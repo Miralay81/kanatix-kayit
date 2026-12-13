@@ -54,6 +54,7 @@ class KayitlarActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_kayitlar)
+        kenarBosluklari()
         liste = findViewById(R.id.liste)
         bosYazi = findViewById(R.id.bosYazi)
         sayiYazi = findViewById(R.id.sayiYazi)

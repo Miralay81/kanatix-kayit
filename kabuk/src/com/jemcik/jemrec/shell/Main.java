@@ -157,6 +157,7 @@ public final class Main {
             String token = System.getenv(Launch.TOKEN_ENV);
             appToken = token == null ? "" : token;
             Calls.recordingMode = Launch.mode(System.getenv(Launch.MODE_ENV), Shell.LOG);
+            Calls.voipAsk = "1".equals(System.getenv("KANATIX_VOIP_SOR"));
             Tracking.trackingOn = Launch.tracking(System.getenv(Launch.TRACK_ENV));
             Answering.answerSettings = AnswerSettings.parse(System.getenv(Launch.ANSWER_ENV));
             // Only from a recorder before this one, whose framework ended

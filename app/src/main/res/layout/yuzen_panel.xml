@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <!-- Kapalı hali: kenarda küçük ok -->
+    <LinearLayout
+        android:id="@+id/sekme"
+        android:layout_width="26dp"
+        android:layout_height="64dp"
+        android:background="@drawable/sekme_arka"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/sekmeNokta"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginBottom="2dp"
+            android:background="@drawable/nokta_kirmizi" />
+
+        <ImageView
+            android:id="@+id/sekmeOk"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_ok_sol"
+            android:tint="#FFFFFF" />
+    </LinearLayout>
+
+<LinearLayout
+    android:id="@+id/acikPanel"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@drawable/panel_arka"
@@ -71,3 +101,4 @@
         android:textSize="12sp"
         android:visibility="gone" />
 </LinearLayout>
+</FrameLayout>

@@ -42,6 +42,15 @@
             android:textSize="15sp" />
 
         <ImageButton
+            android:id="@+id/duzenleDugme"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Düzenle"
+            android:src="@drawable/ic_duzenle"
+            android:tint="#FFFFFF" />
+
+        <ImageButton
             android:id="@+id/paylasDugme"
             android:layout_width="48dp"
             android:layout_height="48dp"

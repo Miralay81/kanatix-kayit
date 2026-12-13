@@ -22,6 +22,10 @@ import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val EKSTRA_HEMEN_BASLA = "hemenBasla"
+    }
+
     private lateinit var ayar: Ayarlar
     private lateinit var kayitDugmesi: MaterialButton
     private lateinit var durumYazi: TextView
@@ -46,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        kenarBosluklari()
         ayar = Ayarlar(this)
         kayitDugmesi = findViewById(R.id.kayitDugmesi)
         durumYazi = findViewById(R.id.durumYazi)
@@ -79,6 +84,20 @@ class MainActivity : AppCompatActivity() {
 
         guncelleyici = Guncelleyici(this)
         guncelleyici.kontrolEt()
+        hemenBaslaKontrol(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        hemenBaslaKontrol(intent)
+    }
+
+    /** Kontrol merkezi kutucuğundan gelindiyse kaydı hemen başlatır. */
+    private fun hemenBaslaKontrol(i: Intent?) {
+        if (i?.getBooleanExtra(EKSTRA_HEMEN_BASLA, false) == true && !KayitServisi.calisiyorMu) {
+            i.removeExtra(EKSTRA_HEMEN_BASLA)
+            izinleriIste()
+        }
     }
 
     override fun onResume() {

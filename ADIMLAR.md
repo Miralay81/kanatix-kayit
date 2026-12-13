@@ -1,5 +1,13 @@
 # Adım Günlüğü
 
+## v1.3.0 – 2026-12-13
+- Yüzen panel kenarda küçük oka dönüşür, oka basınca düğmeler açılır (4 sn sonra yine küçülür)
+- Kontrol merkezine "Kanatix Kayıt" kutucuğu (başlat/durdur)
+- Android 16'da ekranın durum çubuğu ve gezinme tuşları altına taşması düzeltildi
+- Video düzenleme: baştan/sondan kesme + görüntü kenarlarını kırpma, yeni dosya (…-duzenlendi.mp4)
+- İnternet görüşmelerinde (WhatsApp vb.) önce "Kaydetmek istiyor musun?" sorulur; telefon görüşmeleri otomatik
+- İlk kalıcı imzalı sürümden sonraki ilk güncelleme: eskisinin üzerine kurulur
+
 ## v1.2.0 – 2026-12-13
 - Arama kaydedici: telefon ve WhatsApp görüşmeleri hoparlörsüz, iki tarafıyla otomatik kaydedilir (kablosuz hata ayıklama + kabuk kaydedicisi, yöntem JemRec'ten, Apache 2.0)
 - Türkçe kurulum ekranı, bildirimden eşleştirme kodu girme, telefon yeniden başlayınca Wi-Fi gelince otomatik açılma

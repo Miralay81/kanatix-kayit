@@ -26,7 +26,11 @@ object Kabuk {
     private const val ANA_SINIF = "com.jemcik.jemrec.shell.Main"
 
     /** Görüşmesi kaydedilecek internet uygulamaları (Android 14+). */
-    const val UYGULAMALAR = "com.whatsapp,com.whatsapp.w4b,org.telegram.messenger,com.viber.voip,com.google.android.apps.tachyon,com.google.android.apps.meetings"
+    const val UYGULAMALAR = "com.whatsapp,com.whatsapp.w4b,org.telegram.messenger,org.thunderdog.challegram," +
+        "com.turkcell.bip,com.facebook.orca,com.facebook.mlite,com.instagram.android,com.viber.voip," +
+        "org.thoughtcrime.securesms,com.google.android.apps.tachyon,com.google.android.apps.meetings," +
+        "com.skype.raider,com.microsoft.teams,us.zoom.videomeetings,com.discord,jp.naver.line.android," +
+        "com.imo.android.imoim,com.snapchat.android"
 
     fun belirtec(ctx: Context): String {
         val p = ctx.getSharedPreferences("arama", Context.MODE_PRIVATE)
@@ -71,7 +75,7 @@ object Kabuk {
         Adb.calistir(
             ctx,
             "mv -f $GUNLUK $GUNLUK.1 2>/dev/null; " +
-                "JEMREC_TOKEN=${belirtec(ctx)} JEMREC_MODE=1 JEMREC_VOIP=$UYGULAMALAR JEMREC_TRACK=0 " +
+                "JEMREC_TOKEN=${belirtec(ctx)} JEMREC_MODE=1 KANATIX_VOIP_SOR=1 JEMREC_VOIP=$UYGULAMALAR JEMREC_TRACK=0 " +
                 "CLASSPATH=$CIHAZ_YOLU setsid nohup app_process / $ANA_SINIF $PORT " +
                 "< /dev/null > $GUNLUK 2>&1 &"
         )
@@ -144,6 +148,9 @@ object Kabuk {
         adYaz(s.getOutputStream(), ad)
         s.getInputStream().bufferedReader().readLine()
     }
+
+    /** Sorulan görüşmede "Kaydet" denince kaydı başlatır. Kayıt adı ya da boş döner. */
+    fun simdiKaydet(ctx: Context): String = komut(ctx, 'S'.code) { it.getInputStream().bufferedReader().readLine() ?: "" }
 
     /** Kaydediciyi kapatır. */
     fun kapat(ctx: Context) = try { komut(ctx, 'Q'.code) { it.getInputStream().bufferedReader().readLine() } } catch (_: Exception) { null }

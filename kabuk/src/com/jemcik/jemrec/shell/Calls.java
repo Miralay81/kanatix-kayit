@@ -43,6 +43,8 @@ final class Calls {
     /** The mode in force: one of CallDecisions.MODE_*, OFF until told
      *  otherwise (see there). */
     static volatile int recordingMode = CallDecisions.MODE_OFF;
+    /** Kanatix: internet görüşmelerinde (WhatsApp vb.) önce sor, telefon görüşmeleri otomatik. */
+    static volatile boolean voipAsk = false;
 
     /** The call being recorded right now, or null between calls. */
     static volatile @Nullable RecordingSession activeRecording;
@@ -206,7 +208,9 @@ final class Calls {
             }
         }
         RecordingSession running = activeRecording;
-        switch (CallDecisions.byMode(recordingMode, running != null)) {
+        int effectiveMode = (app != null && voipAsk && recordingMode == CallDecisions.MODE_AUTOMATIC)
+                ? CallDecisions.MODE_ON_DEMAND : recordingMode;
+        switch (CallDecisions.byMode(effectiveMode, running != null)) {
             case RECORD:
                 String name = beginRecording(incoming, app, appIncoming);
                 if (name != null) {
