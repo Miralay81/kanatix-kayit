@@ -53,6 +53,14 @@ jobs:
           echo "IMZA_DOSYA=$RUNNER_TEMP/imza/anahtar.jks" >> $GITHUB_ENV
           echo "IMZA_SIFRE=$SIFRE" >> $GITHUB_ENV
 
+      - name: Android platform 36 kur
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+          ls $ANDROID_HOME/platforms
+
+      - name: Kabuk kaydedicisini derle (görüşme sesi)
+        run: bash kabuk/derle.sh
+
       - name: APK derle
         run: gradle assembleRelease --no-daemon --stacktrace
 

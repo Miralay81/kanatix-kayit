@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.kanatix.kayit"
-        minSdk = 29
+        minSdk = 31
         targetSdk = 35
         versionCode = (project.findProperty("SURUM_KODU") as String).toInt()
         versionName = project.findProperty("SURUM_ADI") as String
@@ -45,6 +45,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
+    packaging {
+        resources { excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF", "META-INF/LICENSE.md", "META-INF/NOTICE.md") }
+    }
+
     lint {
         abortOnError = false
         checkReleaseBuilds = false
@@ -52,6 +56,10 @@ android {
 }
 
 dependencies {
+    implementation(project(":libadb"))
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.87")
+    implementation("org.bouncycastle:bcpkix-jdk15to18:1.87")
+    implementation("org.conscrypt:conscrypt-android:2.10.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")

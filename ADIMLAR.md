@@ -1,5 +1,12 @@
 # Adım Günlüğü
 
+## v1.2.0 – 2026-12-13
+- Arama kaydedici: telefon ve WhatsApp görüşmeleri hoparlörsüz, iki tarafıyla otomatik kaydedilir (kablosuz hata ayıklama + kabuk kaydedicisi, yöntem JemRec'ten, Apache 2.0)
+- Türkçe kurulum ekranı, bildirimden eşleştirme kodu girme, telefon yeniden başlayınca Wi-Fi gelince otomatik açılma
+- Kayıtlar: Recordings/Kanatix Kayıt/Görüşmeler, ad cakir-tarih-saat-Kişi.ogg; Kayıtlarım'da "Görüşmeler" sekmesi
+- Ekran kaydı: ses kaynağı seçimi kaldırıldı (cihaz sesi + mikrofon hep açık), mikrofon otomatik yükseltme
+- Neden: kullanıcı hoparlörsüz görüşme kaydı istedi; WhatsApp'ta kendi sesi kısıktı
+
 ## v1.1.0 – 2026-12-13
 - Kayıttan önce ses kaynağı seçimi: Cihaz sesi / Mikrofon / İkisi / Sessiz / Görüşme modu (son seçim hatırlanır)
 - Görüşme modu: erişilebilirlik hizmeti ile WhatsApp/telefon görüşmesinde mikrofon kaydı (karşı taraf hoparlörden), kurulum rehberi

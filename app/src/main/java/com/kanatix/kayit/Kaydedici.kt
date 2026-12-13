@@ -335,6 +335,9 @@ class Kaydedici(
         var eosGonderildi = false
         var bitti = false
         var eosZamani = 0L
+        // Otomatik mikrofon yükseltme: kısık sesi yükseltir, yüksek seste kısar
+        var zarf = 0f
+        var kazanc = 2f
 
         while (!bitti) {
             if (!eosGonderildi) {
@@ -356,9 +359,16 @@ class Kaydedici(
                         eosZamani = System.currentTimeMillis()
                     }
                 } else if (n > 0 && !duraklatildi) {
+                    if (mik != null) {
+                        var mikTepe = 0
+                        for (i in 0 until n) { val a = kotlin.math.abs(mikBuf[i].toInt()); if (a > mikTepe) mikTepe = a }
+                        zarf = if (mikTepe > zarf) mikTepe.toFloat() else zarf * 0.97f + mikTepe * 0.03f
+                        val hedef = if (zarf < 250f) kazanc else (12000f / zarf).coerceIn(1f, 6f)
+                        kazanc = if (hedef < kazanc) hedef else kazanc + (hedef - kazanc) * 0.04f
+                    }
                     var tepe = 0
                     for (i in 0 until n) {
-                        val m = if (mik != null) mikBuf[i].toInt() else 0
+                        val m = if (mik != null) (mikBuf[i] * kazanc).toInt() else 0
                         val l = if (i * 2 < icOkunan) icBuf[i * 2].toInt() else 0
                         val r = if (i * 2 + 1 < icOkunan) icBuf[i * 2 + 1].toInt() else 0
                         karisik[i * 2] = kirp(l + m)

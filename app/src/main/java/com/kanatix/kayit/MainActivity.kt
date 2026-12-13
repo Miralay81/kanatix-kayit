@@ -58,9 +58,20 @@ class MainActivity : AppCompatActivity() {
                 startService(Intent(this, KayitServisi::class.java).setAction(KayitServisi.EYLEM_DURDUR))
                 durumYazi.text = "Kayıt kaydediliyor…"
                 ana.postDelayed({ durumuGuncelle() }, 1500)
+            } else if (!ErisimServisi.acikMi(this) && !getSharedPreferences("ayarlar", MODE_PRIVATE).getBoolean("erisimSoruldu", false)) {
+                getSharedPreferences("ayarlar", MODE_PRIVATE).edit().putBoolean("erisimSoruldu", true).apply()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Görüşmede sesiniz kaydedilsin mi?")
+                    .setMessage("Ekran kaydı sırasında WhatsApp veya telefon görüşmesi yaparsanız sesinizin kayda girmesi için bir kerelik izin gerekir.")
+                    .setPositiveButton("Kur") { _, _ -> erisimRehberi() }
+                    .setNegativeButton("Şimdi değil") { _, _ -> izinleriIste() }
+                    .show()
             } else {
-                sesKaynagiSor()
+                izinleriIste()
             }
+        }
+        findViewById<MaterialButton>(R.id.aramaDugmesi).setOnClickListener {
+            startActivity(Intent(this, com.kanatix.kayit.arama.AramaKurulumActivity::class.java))
         }
         findViewById<MaterialButton>(R.id.kayitlarDugmesi).setOnClickListener {
             startActivity(Intent(this, KayitlarActivity::class.java))
@@ -74,6 +85,28 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         durumuGuncelle()
         guncelleyici.devamEt()
+        aramaDurumu()
+    }
+
+    private fun aramaDurumu() {
+        val yazi = findViewById<TextView>(R.id.aramaDurumYazi)
+        Thread {
+            val ctx = applicationContext
+            var calisiyor = com.kanatix.kayit.arama.Kabuk.calisiyorMu()
+            val eslesmis = com.kanatix.kayit.arama.Adb.eslesmisMi(ctx)
+            if (!calisiyor && eslesmis) {
+                calisiyor = com.kanatix.kayit.arama.Canlandirici.dene(ctx, bildir = false) == null
+            } else if (calisiyor) {
+                try { com.kanatix.kayit.arama.AramaKaydi.hepsiniAl(ctx) } catch (_: Exception) { }
+            }
+            runOnUiThread {
+                yazi.text = when {
+                    calisiyor -> "Arama kaydedici: çalışıyor ✓"
+                    eslesmis -> "Arama kaydedici: kapalı (Wi-Fi açık olmalı)"
+                    else -> "Arama kaydedici: kurulmadı"
+                }
+            }
+        }.start()
     }
 
     private fun durumuGuncelle() {
@@ -106,29 +139,6 @@ class MainActivity : AppCompatActivity() {
         kamera.setOnCheckedChangeListener { _, acik -> ayar.kamera = acik }
     }
 
-    private val kaynakKodlari = arrayOf("cihaz", "mikrofon", "ikisi", "sessiz", "gorusme")
-    private val kaynakAdlari = arrayOf(
-        "Cihaz sesi (video, müzik, oyun)",
-        "Mikrofon",
-        "Cihaz sesi + mikrofon",
-        "Sessiz",
-        "Görüşme modu (WhatsApp / telefon)",
-    )
-
-    private fun sesKaynagiSor() {
-        var secili = kaynakKodlari.indexOf(ayar.sesKaynagi).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Ses kaynağı")
-            .setSingleChoiceItems(kaynakAdlari, secili) { _, i -> secili = i }
-            .setPositiveButton("Başlat") { _, _ ->
-                ayar.sesKaynagi = kaynakKodlari[secili]
-                if (ayar.sesKaynagi == "gorusme" && !ErisimServisi.acikMi(this)) erisimRehberi()
-                else izinleriIste()
-            }
-            .setNegativeButton("Vazgeç", null)
-            .show()
-    }
-
     private fun erisimRehberi() {
         MaterialAlertDialogBuilder(this)
             .setTitle("Görüşme modu kurulumu (bir kere)")
@@ -137,7 +147,7 @@ class MainActivity : AppCompatActivity() {
                     "1) \"Uygulama ayarları\"na basın. Sağ üstteki ⋮ menüsünden \"Kısıtlı ayarlara izin ver\" seçeneğini seçin (yoksa bu adımı geçin).\n\n" +
                     "2) Geri dönüp \"Erişilebilirlik\"e basın. \"Yüklü uygulamalar\" (veya İndirilen uygulamalar) içinde " +
                     "\"Kanatix Kayıt – Görüşme modu\"nu açın.\n\n" +
-                    "3) Uygulamaya dönüp tekrar KAYDI BAŞLAT'a basın.\n\n" +
+                    "3) Uygulamaya dönüp KAYDI BAŞLAT'a basın.\n\n" +
                     "Not: Karşı tarafın sesi için görüşmede hoparlörü açın."
             )
             .setPositiveButton("Erişilebilirlik") { _, _ ->
@@ -155,8 +165,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun izinleriIste() {
         val liste = mutableListOf<String>()
-        // Cihaz sesi de dahil her ses kaynağı için Android ses kayıt izni ister
-        if (ayar.sesKaynagi != "sessiz") liste += Manifest.permission.RECORD_AUDIO
+        liste += Manifest.permission.RECORD_AUDIO
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) liste += Manifest.permission.POST_NOTIFICATIONS
         if (ayar.kamera) liste += Manifest.permission.CAMERA
         val eksik = liste.filter { !izinVar(it) }

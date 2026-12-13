@@ -102,8 +102,8 @@ class KayitServisi : LifecycleService() {
         if (gorusmeBaslangic == 0L) gorusmeBaslangic = simdi
         if (!gorusmeModu && !gorusmeUyarildi) {
             gorusmeUyarildi = true
-            panelUyari("Görüşme: ses için Görüşme modu")
-            mesaj("Görüşme algılandı. Sesin kaydedilmesi için kaydı \"Görüşme modu\" ile başlatın.")
+            panelUyari("Görüşme: sesiniz için erişilebilirlik izni gerekli")
+            mesaj("Görüşme algılandı. Sesinizin kaydedilmesi için uygulamadaki Görüşme modu (erişilebilirlik) iznini açın.")
         } else if (gorusmeModu && !sessizlikUyarildi && simdi - gorusmeBaslangic > 6000 &&
             simdi - k.sonSesliAnMs > 6000) {
             sessizlikUyarildi = true
@@ -144,11 +144,11 @@ class KayitServisi : LifecycleService() {
         kanallariOlustur()
         val ayar = Ayarlar(this)
         val kameraAcik = ayar.kamera && izinVar(Manifest.permission.CAMERA) && Settings.canDrawOverlays(this)
-        val kaynak = ayar.sesKaynagi
-        gorusmeModu = kaynak == "gorusme"
-        val icSesIste = kaynak == "cihaz" || kaynak == "ikisi" || kaynak == "gorusme"
-        val mikIste = kaynak == "mikrofon" || kaynak == "ikisi" || kaynak == "gorusme"
-        val sesIzni = izinVar(Manifest.permission.RECORD_AUDIO) && (icSesIste || mikIste)
+        // Her kayıtta cihaz sesi + mikrofon açık; erişilebilirlik açıksa görüşmede de mikrofon alınır
+        gorusmeModu = ErisimServisi.acikMi(this)
+        val icSesIste = true
+        val mikIste = true
+        val sesIzni = izinVar(Manifest.permission.RECORD_AUDIO)
 
         var tur = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -208,7 +208,7 @@ class KayitServisi : LifecycleService() {
                 k.icSesVar -> "sadece telefon sesi"
                 k.mikrofonVar -> "sadece mikrofon"
                 else -> "sessiz"
-            } + if (gorusmeModu) ", görüşme modu" else ""
+            }
             mesaj("Kayıt başladı ($sesBilgi)")
         } catch (e: Exception) {
             mesaj("Kayıt başlatılamadı: ${e.message}")

@@ -179,7 +179,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Ses kaynağı (cihaz sesi, mikrofon, ikisi, sessiz, görüşme modu) her kayıttan önce sorulur."
+                android:text="Ses: cihaz sesi + mikrofon birlikte, mikrofon sesi otomatik yükseltilir."
                 android:textColor="@color/soluk"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -198,6 +198,27 @@
             app:iconGravity="textStart"
             app:iconTint="@color/altin"
             app:strokeColor="@color/altin" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/aramaDugmesi"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="10dp"
+            android:text="ARAMA KAYDEDİCİ"
+            android:textColor="@color/altin"
+            android:textSize="16sp"
+            app:cornerRadius="18dp"
+            app:strokeColor="@color/altin" />
+
+        <TextView
+            android:id="@+id/aramaDurumYazi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:textColor="@color/soluk"
+            android:textSize="12sp" />
 
         <TextView
             android:layout_width="match_parent"

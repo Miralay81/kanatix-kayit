@@ -18,3 +18,7 @@ Android ekran kaydedici: ekrandaki her şeyi **görüntü + ses** (telefonun ken
 GitHub Actions (`.github/workflows/derle.yml`) her gönderimde APK'yı derler, imzalar,
 `indir/KanatixKayit.apk` ve `surum.json` dosyalarını günceller. Sürüm `gradle.properties` içindeki
 `SURUM_KODU` / `SURUM_ADI` ile belirlenir. İmza anahtarı depoda değil, GitHub gizli ayarı `IMZA` içinde durur (değiştirilirse güncellemeler kurulmaz).
+
+## Lisanslar
+Görüşme kaydı yöntemi ve `kabuk/` kaydedicisi [JemRec](https://github.com/jemcik/JemRec) projesinden alınmıştır
+(Apache 2.0, `LISANS-JemRec.txt`, `NOTICE-JemRec.md`). `libadb/`: libadb-android (Apache 2.0 / GPL-3.0, `libadb/COPYING`).

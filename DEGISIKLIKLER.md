@@ -1,9 +1,11 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [ ] 2026-12-13 – Ses kaynağı seçimi kaldırılsın: her kayıtta hepsi açık (cihaz sesi + mikrofon + görüşme modu); erişilebilirlik kapalıysa ilk açılışta rehber
-- [ ] 2026-12-13 – Mikrofon sesi kısık (WhatsApp'ta kendi sesi): otomatik ses yükseltme (kısık sesi yükseltir, bağırınca patlatmaz)
-- [ ] 2026-12-13 – Otomatik arama kaydedici (kablosuz hata ayıklama yöntemi, JemRec örneği): hoparlörsüz iki taraf; normal telefon + WhatsApp görüşmeleri
+
+## Tamamlandı (v1.2.0 – 2026-12-13)
+- [x] 2026-12-13 – Ses kaynağı seçimi kaldırılsın: her kayıtta hepsi açık (cihaz sesi + mikrofon + görüşme modu); erişilebilirlik kapalıysa ilk açılışta rehber
+- [x] 2026-12-13 – Mikrofon sesi kısık (WhatsApp'ta kendi sesi): otomatik ses yükseltme (kısık sesi yükseltir, bağırınca patlatmaz)
+- [x] 2026-12-13 – Otomatik arama kaydedici (kablosuz hata ayıklama yöntemi, JemRec örneği): hoparlörsüz iki taraf; normal telefon + WhatsApp görüşmeleri
   - Ekran kaydından ayrı, sadece ses; her görüşme otomatik kaydedilir (cevaplanınca başlar)
   - Kayıt yeri: Kanatix Kayıt/Görüşmeler, ad: cakir-YYYY-AA-GG_SS-DD-KişiAdı.m4a (rehber izni ile; Türkiye saati)
   - Tek seferlik kurulum rehberi: Geliştirici seçenekleri + USB/Kablosuz hata ayıklama + eşleştirme kodu

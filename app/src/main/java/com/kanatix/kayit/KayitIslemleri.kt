@@ -17,6 +17,7 @@ data class Kayit(
     val tarihSn: Long,
     val sureMs: Long,
     val boyut: Long,
+    val ses: Boolean = false,
 ) {
     fun ayrinti(): String {
         val tarih = Instant.ofEpochSecond(tarihSn).atZone(Zaman.TURKIYE)
@@ -29,9 +30,11 @@ data class Kayit(
 
 object KayitIslemleri {
 
-    fun listele(ctx: Context): List<Kayit> {
+    fun listele(ctx: Context, gorusme: Boolean = false): List<Kayit> {
         val sonuc = ArrayList<Kayit>()
-        val koleksiyon = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val koleksiyon = if (gorusme) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            else MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val klasor = if (gorusme) com.kanatix.kayit.arama.AramaKaydi.KLASOR else KLASOR
         val sutunlar = arrayOf(
             MediaStore.Video.Media._ID,
             MediaStore.Video.Media.DISPLAY_NAME,
@@ -41,7 +44,7 @@ object KayitIslemleri {
         )
         ctx.contentResolver.query(
             koleksiyon, sutunlar,
-            "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?", arrayOf("$KLASOR%"),
+            "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?", arrayOf("$klasor%"),
             "${MediaStore.Video.Media.DATE_ADDED} DESC"
         )?.use { c ->
             val iId = c.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
@@ -57,6 +60,7 @@ object KayitIslemleri {
                     c.getLong(iTarih),
                     c.getLong(iSure),
                     c.getLong(iBoyut),
+                    gorusme,
                 )
             }
         }
@@ -65,7 +69,7 @@ object KayitIslemleri {
 
     fun paylas(ctx: Context, uri: Uri) {
         val i = Intent(Intent.ACTION_SEND)
-            .setType("video/mp4")
+            .setType(if (uri.toString().contains("/audio/")) "audio/ogg" else "video/mp4")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         ctx.startActivity(Intent.createChooser(i, "Kaydı paylaş"))

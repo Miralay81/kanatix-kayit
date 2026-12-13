@@ -27,6 +27,12 @@ import java.util.concurrent.Executors
 
 class KayitlarActivity : AppCompatActivity() {
 
+    companion object {
+        const val EKSTRA_GORUSME = "gorusme"
+    }
+
+    private var gorusme = false
+
     private lateinit var liste: RecyclerView
     private lateinit var bosYazi: TextView
     private lateinit var sayiYazi: TextView
@@ -55,8 +61,22 @@ class KayitlarActivity : AppCompatActivity() {
         liste.layoutManager = LinearLayoutManager(this)
         liste.adapter = uyarlayici
 
-        val izin = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            Manifest.permission.READ_MEDIA_VIDEO else Manifest.permission.READ_EXTERNAL_STORAGE
+        gorusme = intent.getBooleanExtra(EKSTRA_GORUSME, false)
+        val sekmeEkran = findViewById<com.google.android.material.button.MaterialButton>(R.id.sekmeEkran)
+        val sekmeGorusme = findViewById<com.google.android.material.button.MaterialButton>(R.id.sekmeGorusme)
+        val grup = findViewById<com.google.android.material.button.MaterialButtonToggleGroup>(R.id.sekmeler)
+        grup.check(if (gorusme) R.id.sekmeGorusme else R.id.sekmeEkran)
+        grup.addOnButtonCheckedListener { _, id, secili ->
+            if (secili) {
+                gorusme = id == R.id.sekmeGorusme
+                onizlemeler.evictAll()
+                yukle()
+            }
+        }
+        sekmeEkran.text = "Ekran kayıtları"
+        sekmeGorusme.text = "Görüşmeler"
+
+        val izin = Manifest.permission.READ_MEDIA_VIDEO
         if (ContextCompat.checkSelfPermission(this, izin) != PackageManager.PERMISSION_GRANTED) {
             izinIstegi.launch(izin)
         } else yukle()
@@ -74,9 +94,11 @@ class KayitlarActivity : AppCompatActivity() {
 
     private fun yukle() {
         isci.execute {
-            val kayitlar = try { KayitIslemleri.listele(this) } catch (_: Exception) { emptyList() }
+            val g = gorusme
+            val kayitlar = try { KayitIslemleri.listele(this, g) } catch (_: Exception) { emptyList() }
             runOnUiThread {
                 uyarlayici.ayarla(kayitlar)
+                bosYazi.text = if (g) "Henüz görüşme kaydı yok\n(Ana ekran › Arama Kaydedici)" else "Henüz kayıt yok"
                 bosYazi.visibility = if (kayitlar.isEmpty()) View.VISIBLE else View.GONE
                 sayiYazi.text = if (kayitlar.isEmpty()) "" else "${kayitlar.size} kayıt"
             }
@@ -146,6 +168,12 @@ class KayitlarActivity : AppCompatActivity() {
             val hazir = onizlemeler.get(anahtar)
             if (hazir != null) { t.onizleme.setImageBitmap(hazir); return }
             t.onizleme.setImageDrawable(null)
+            if (k.ses) {
+                t.onizleme.setImageResource(R.drawable.ic_telefon)
+                t.onizleme.scaleType = ImageView.ScaleType.CENTER_INSIDE
+                return
+            }
+            t.onizleme.scaleType = ImageView.ScaleType.CENTER_CROP
             isci.execute {
                 val bmp = try { contentResolver.loadThumbnail(k.uri, Size(320, 200), null) } catch (_: Exception) { null }
                 if (bmp != null) {
