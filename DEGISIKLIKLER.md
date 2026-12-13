@@ -5,9 +5,9 @@
 - [ ] 2026-12-13 – Kontrol merkezine "Kanatix Kayıt" kutucuğu (başlat/durdur) + bildirimden kontrol
 - [ ] 2026-12-13 – Ekran taşması düzeltmesi: üst kısım durum çubuğunun, alt yazılar gezinme tuşlarının altında kalıyor (Android 16 kenardan kenara)
 - [ ] 2026-12-13 – Video düzenleme (oynatıcıda): kesme türü ve kaydetme şekli sorulacak
-- [ ] 2026-12-13 – Güncellemeler eskisinin üzerine kurulsun, veriler/ayarlar gitmesin: kalıcı imza anahtarı (GitHub gizli ayarı IMZA) — kullanıcı ekleyecek
 
 ## Tamamlandı (v1.2.0 – 2026-12-13)
+- [x] 2026-12-13 – Kalıcı imza anahtarı eklendi (GitHub gizli ayarı IMZA); v1.2.0 kalıcı anahtarla yeniden derlendi, bundan sonra güncellemeler eskisinin üzerine kurulur
 - [x] 2026-12-13 – Ses kaynağı seçimi kaldırılsın: her kayıtta hepsi açık (cihaz sesi + mikrofon + görüşme modu); erişilebilirlik kapalıysa ilk açılışta rehber
 - [x] 2026-12-13 – Mikrofon sesi kısık (WhatsApp'ta kendi sesi): otomatik ses yükseltme (kısık sesi yükseltir, bağırınca patlatmaz)
 - [x] 2026-12-13 – Otomatik arama kaydedici (kablosuz hata ayıklama yöntemi, JemRec örneği): hoparlörsüz iki taraf; normal telefon + WhatsApp görüşmeleri
