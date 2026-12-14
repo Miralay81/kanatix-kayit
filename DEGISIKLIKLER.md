@@ -1,11 +1,13 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [ ] 2026-12-14 – HATA (tanı raporu): Wi-Fi'den çıkınca kaydedici ölüyor (Xiaomi, kablosuz hata ayıklama kapanınca adbd başlattığı her şeyi kapatıyor). Düzeltme: başlatmadan önce USB hata ayıklama açık tutulur (adbd kapanmasın); kaydedici ölürse Wi-Fi gelince 15 dk'da bir kontrol edip otomatik yeniden başlatma
-- [ ] 2026-12-14 – Kaydedici bazen ilk denemede başlamıyor: bekleme 6 sn → 12 sn, olmazsa bir kez daha dene
-- [ ] 2026-12-14 – Tanı raporuna önceki kaydedici günlüğü (.out.1), sistem günlüğünden ilgili satırlar ve hata ayıklama ayarları eklensin
-- [x] 2026-12-14 – (kod hazır) HATA: görüşme kaydı telefonda anlaşılmıyor — paket zaman damgaları düzensiz; artık paketler art arda, süreleri Opus başlığından
-- [x] 2026-12-14 – (kod hazır) HATA: dosya adında "com.whatsapp.dat" yazıyor → "WhatsApp"
+
+## Tamamlandı (v1.4.2 – 2026-12-14)
+- [x] 2026-12-14 – HATA (tanı raporu): Wi-Fi'den çıkınca kaydedici ölüyor (Xiaomi, kablosuz hata ayıklama kapanınca adbd başlattığı her şeyi kapatıyor). Düzeltme: başlatmadan önce USB hata ayıklama açık tutulur (adbd kapanmasın); kaydedici ölürse Wi-Fi gelince 15 dk'da bir kontrol edip otomatik yeniden başlatma
+- [x] 2026-12-14 – Kaydedici bazen ilk denemede başlamıyor: bekleme 6 sn → 12 sn, olmazsa bir kez daha dene
+- [x] 2026-12-14 – Tanı raporuna önceki kaydedici günlüğü (.out.1), sistem günlüğünden ilgili satırlar ve hata ayıklama ayarları eklensin
+- [x] 2026-12-14 – HATA: görüşme kaydı telefonda anlaşılmıyor — paket zaman damgaları düzensiz; artık paketler art arda, süreleri Opus başlığından
+- [x] 2026-12-14 – HATA: dosya adında "com.whatsapp.dat" yazıyor → "WhatsApp"
 
 ## Tamamlandı (v1.4.1 – 2026-12-14)
 - [x] 2026-12-13 – HATA: uygulama silinip hemen yeniden kurulunca eski kaydedici eski belirteçle çalışmaya devam ediyor; "çalışıyor" görünüyor ama kayıtlar alınamıyor/uyarılar reddediliyor. Düzeltme: durum kontrolü kimlik doğrulamalı yapılsın, belirteç uyuşmazsa kaydedici otomatik yeniden başlatılsın; "Bekleyen kayıt yok" yerine gerçek hata yazılsın

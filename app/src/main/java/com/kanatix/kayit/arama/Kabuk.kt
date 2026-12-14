@@ -66,7 +66,11 @@ object Kabuk {
     /** Kaydedicinin kendi günlüğünün son satırları (bağlıysa). */
     fun kayitciGunlugu(ctx: Context, satir: Int = 60): String = try {
         if (!Adb.bagliMi(ctx) && !Adb.baglan(ctx)) "(hata ayıklamaya bağlanılamadı)"
-        else Adb.calistir(ctx, "tail -n $satir $GUNLUK 2>&1; echo ---; ls -la /data/local/tmp 2>&1 | grep -i kanatix")
+        else Adb.calistir(ctx,
+            "echo '[şimdiki]'; tail -n $satir $GUNLUK 2>&1; echo; echo '[önceki]'; tail -n $satir $GUNLUK.1 2>&1; " +
+            "echo; echo '[ayarlar]'; echo usb=$(settings get global adb_enabled) kablosuz=$(settings get global adb_wifi_enabled); " +
+            "ls -la /data/local/tmp 2>&1 | grep -i kanatix; " +
+            "echo; echo '[sistem günlüğü]'; logcat -d -t 2000 2>/dev/null | grep -iE 'kanatix|jemrec|app_process|adbd' | tail -n 60")
     } catch (e: Exception) { "(okunamadı: ${e.message})" }
 
     /** Hata ayıklama bağlantısı üzerinden kaydediciyi başlatır. */
@@ -83,23 +87,30 @@ object Kabuk {
         val kopya = Adb.calistir(ctx, "cp '${hazir.absolutePath}' $CIHAZ_YOLU && chmod 600 $CIHAZ_YOLU && echo tamam")
         if (!kopya.contains("tamam")) { Gunluk.yaz("Kopyalama: $kopya"); return "Kaydedici kopyalanamadı: $kopya" }
 
-        // Arama geçmişi ve kişiler (dosya adına kişi yazmak için), ayar yazma (hata ayıklamayı açık tutmak için)
+        // Ayar yazma izni: uygulama hata ayıklamayı kendisi açık tutabilsin
         Adb.calistir(ctx, "pm grant ${ctx.packageName} android.permission.WRITE_SECURE_SETTINGS 2>&1; true")
+        // USB hata ayıklama açık kalsın: Wi-Fi gidip kablosuz hata ayıklama kapanınca
+        // hata ayıklama hizmeti (ve onun başlattığı kaydedici) kapanmasın. (JemRec'in bulgusu)
+        Adb.calistir(ctx, "settings put global adb_enabled 1; true")
 
-        Adb.calistir(
-            ctx,
-            "mv -f $GUNLUK $GUNLUK.1 2>/dev/null; " +
-                "JEMREC_TOKEN=${belirtec(ctx)} JEMREC_MODE=1 KANATIX_VOIP_SOR=1 JEMREC_VOIP=$UYGULAMALAR JEMREC_TRACK=0 " +
-                "CLASSPATH=$CIHAZ_YOLU setsid nohup app_process / $ANA_SINIF $PORT " +
-                "< /dev/null > $GUNLUK 2>&1 &"
-        )
-        repeat(24) {
-            Thread.sleep(250)
-            if (calisiyorMu()) { Gunluk.yaz("Kaydedici başladı"); return null }
+        for (deneme in 1..2) {
+            // pkill ayrı komut: aynı satırda olsa kendi kabuğunu da öldürür
+            Adb.calistir(ctx, "pkill -f $ANA_SINIF; true")
+            Adb.calistir(
+                ctx,
+                "mv -f $GUNLUK $GUNLUK.1 2>/dev/null; " +
+                    "JEMREC_TOKEN=${belirtec(ctx)} JEMREC_MODE=1 KANATIX_VOIP_SOR=1 JEMREC_VOIP=$UYGULAMALAR JEMREC_TRACK=0 " +
+                    "CLASSPATH=$CIHAZ_YOLU setsid nohup app_process / $ANA_SINIF $PORT " +
+                    "< /dev/null > $GUNLUK 2>&1 &"
+            )
+            repeat(48) {
+                Thread.sleep(250)
+                if (calisiyorMu()) { Gunluk.yaz("Kaydedici başladı (deneme $deneme, ${(it + 1) * 250} ms)"); return null }
+            }
+            val gunluk = try { Adb.calistir(ctx, "tail -n 15 $GUNLUK") } catch (_: Exception) { "" }
+            Log.w(ETIKET, "Kaydedici başlamadı: $gunluk")
+            Gunluk.yaz("Kaydedici başlamadı (deneme $deneme):\n$gunluk")
         }
-        val gunluk = try { Adb.calistir(ctx, "tail -n 15 $GUNLUK") } catch (_: Exception) { "" }
-        Log.w(ETIKET, "Kaydedici başlamadı: $gunluk")
-        Gunluk.yaz("Kaydedici başlamadı:\n$gunluk")
         return "Kaydedici başlamadı"
     }
 

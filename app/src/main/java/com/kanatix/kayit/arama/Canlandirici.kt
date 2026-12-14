@@ -73,11 +73,12 @@ object Canlandirici {
         ctx.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
-    /** Wi-Fi gelince çalışacak bir iş planlar. */
+    /** Wi-Fi varken yaklaşık 15 dakikada bir kaydediciyi kontrol edip gerekirse yeniden başlatır. */
     fun planla(ctx: Context) {
         if (!Adb.eslesmisMi(ctx)) return
         val is_ = JobInfo.Builder(IS_ID, ComponentName(ctx, CanlandirmaIsi::class.java))
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
+            .setPeriodic(15 * 60 * 1000L)
             .setPersisted(true)
             .build()
         ctx.getSystemService(JobScheduler::class.java).schedule(is_)

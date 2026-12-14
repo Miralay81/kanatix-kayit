@@ -1,5 +1,12 @@
 # Adım Günlüğü
 
+## v1.4.2 – 2026-12-14
+- Kaydedici başlamadan USB hata ayıklama açılır (Wi-Fi gidince Xiaomi kaydediciyi kapatmasın)
+- Wi-Fi varken 15 dk'da bir kontrol, ölmüşse yeniden başlatma
+- Başlatma: 12 sn bekleme + ikinci deneme
+- Görüşme kaydı: Opus paketleri art arda dizilir (telefonda anlaşılmaz çalma düzeltildi); dosya adında "WhatsApp"
+- Tanı raporu: önceki kaydedici günlüğü, hata ayıklama ayarları, sistem günlüğü
+
 ## v1.4.1 – 2026-12-14
 - Hata ayıklama kapısı bulma: son kapı, doğrulanmış mDNS, olmazsa yerel kapı taraması (eşleşip bağlanamama hatası)
 - Eski belirteçli kaydedici algılanıp yeniden başlatılır; "Bekleyen kayıt yok" yerine gerçek hata

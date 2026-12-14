@@ -82,6 +82,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         Guncellemeler.planla(this)
+        com.kanatix.kayit.arama.Canlandirici.planla(this)
         hemenBaslaKontrol(intent)
     }
 
