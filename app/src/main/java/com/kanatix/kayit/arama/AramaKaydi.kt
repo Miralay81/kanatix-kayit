@@ -55,7 +55,7 @@ object AramaKaydi {
     private fun kaydet(ctx: Context, ham: String, dosya: File): Sonuc? {
         val baslangic = Regex("^kanatix_kayit_(\\d+)").find(ham)?.groupValues?.get(1)?.toLongOrNull()
             ?: System.currentTimeMillis()
-        val uygulama = Regex("_voip-([A-Za-z0-9_.]+)").find(ham)?.groupValues?.get(1)
+        val uygulama = Regex("_voip-([A-Za-z0-9_.]+)").find(ham.removeSuffix(".dat"))?.groupValues?.get(1)
         val kisi = (if (uygulama != null) uygulamaAdi(ctx, uygulama) else kisiBul(ctx, baslangic))
             ?.replace(Regex("[^\\p{L}\\p{N} ._-]"), "")?.trim()?.take(40)
         val tarih = Instant.ofEpochMilli(baslangic).atZone(Zaman.TURKIYE)

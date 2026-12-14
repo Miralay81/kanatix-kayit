@@ -18,6 +18,24 @@ object Donusturucu {
     private const val BAYRAK_AYAR = 1L shl 62
     private const val BAYRAK_MASKE = 0x7L shl 61
 
+    /** Opus paketinin süresi (µs), paketin ilk baytından (TOC). */
+    private fun paketSuresiUs(p: ByteArray): Long {
+        if (p.isEmpty()) return 20_000
+        val toc = p[0].toInt() and 0xff
+        val ayar = toc shr 3
+        val kare = when {
+            ayar < 12 -> longArrayOf(10_000, 20_000, 40_000, 60_000)[ayar and 3]
+            ayar < 16 -> longArrayOf(10_000, 20_000)[ayar and 1]
+            else -> longArrayOf(2_500, 5_000, 10_000, 20_000)[ayar and 3]
+        }
+        val sayi = when (toc and 3) {
+            0 -> 1
+            1, 2 -> 2
+            else -> if (p.size > 1) (p[1].toInt() and 0x3f).coerceAtLeast(1) else 1
+        }
+        return kare * sayi
+    }
+
     /** Süreyi (ms) döndürür; dosya boşsa -1. */
     fun oggYap(ham: File, hedef: FileDescriptor): Long {
         DataInputStream(ham.inputStream().buffered()).use { g ->
@@ -56,12 +74,12 @@ object Donusturucu {
                         continue
                     }
                     val m = muxer ?: continue
-                    val pts = zaman and BAYRAK_MASKE.inv()
-                    if (ilkPts < 0) ilkPts = pts
-                    val goreli = (pts - ilkPts).coerceAtLeast(sonPts)
-                    bilgi.set(0, veri.size, goreli, 0)
+                    // Zaman damgaları yakalama sırasında düzensiz geliyor; telefonda oynatırken
+                    // ses atlayıp anlaşılmaz oluyordu. Paketler art arda dizilir (her paketin süresi kendi başlığından).
+                    if (ilkPts < 0) ilkPts = 0
+                    bilgi.set(0, veri.size, sonPts, 0)
                     m.writeSampleData(iz, ByteBuffer.wrap(veri), bilgi)
-                    sonPts = goreli
+                    sonPts += paketSuresiUs(veri)
                 }
             } finally {
                 try { muxer?.stop() } catch (_: Exception) { }

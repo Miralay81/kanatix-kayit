@@ -1,6 +1,8 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [x] 2026-12-14 – (kod hazır) HATA: görüşme kaydı telefonda anlaşılmıyor — paket zaman damgaları düzensiz; artık paketler art arda, süreleri Opus başlığından
+- [x] 2026-12-14 – (kod hazır) HATA: dosya adında "com.whatsapp.dat" yazıyor → "WhatsApp"
 
 ## Tamamlandı (v1.4.1 – 2026-12-14)
 - [x] 2026-12-13 – HATA: uygulama silinip hemen yeniden kurulunca eski kaydedici eski belirteçle çalışmaya devam ediyor; "çalışıyor" görünüyor ama kayıtlar alınamıyor/uyarılar reddediliyor. Düzeltme: durum kontrolü kimlik doğrulamalı yapılsın, belirteç uyuşmazsa kaydedici otomatik yeniden başlatılsın; "Bekleyen kayıt yok" yerine gerçek hata yazılsın
