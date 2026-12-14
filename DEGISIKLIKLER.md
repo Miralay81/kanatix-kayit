@@ -1,9 +1,11 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [x] 2026-12-14 – (kod hazır) Yankı/çift ses kalıcı çözüm: kaydedici mikrofonu WhatsApp'ın kullandığı "görüşme" kaynağıyla açar (telefonun yankı gidericisi devrede; WhatsApp'ın mikrofonu bozulmaz, karşı taraf sizi kısık duymaz). Uygulamadaki sert yankı kesme kaldırıldı (sesinizi kesiyordu)
-- [x] 2026-12-14 – (kod hazır) Görüntülü görüşmede ses önde/dudak geride: ses, ekran kaydının ilk karesinin gerçek zamanına göre hizalanır
-- [x] 2026-12-14 – (kod hazır) Görüntülü görüşme kaydında ekran kaydı ayrıca mikrofon açmaz (üçüncü mikrofon WhatsApp'ı bozuyordu)
+
+## Tamamlandı (v1.5.1 – 2026-12-14)
+- [x] 2026-12-14 – Yankı/çift ses kalıcı çözüm: kaydedici mikrofonu WhatsApp'ın kullandığı "görüşme" kaynağıyla açar (telefonun yankı gidericisi devrede; WhatsApp'ın mikrofonu bozulmaz, karşı taraf sizi kısık duymaz). Uygulamadaki sert yankı kesme kaldırıldı (sesinizi kesiyordu)
+- [x] 2026-12-14 – Görüntülü görüşmede ses önde/dudak geride: ses, ekran kaydının ilk karesinin gerçek zamanına göre hizalanır
+- [x] 2026-12-14 – Görüntülü görüşme kaydında ekran kaydı ayrıca mikrofon açmaz (üçüncü mikrofon WhatsApp'ı bozuyordu)
 
 ## Tamamlandı (v1.5.0 – 2026-12-14)
 - [x] 2026-12-14 – Görüntülü görüşmede karşı tarafın sesi kötü: hoparlörden mikrofona dönen yankı bastırılır (karşı tarafın temiz sesi referans alınır), mikrofon gürültüsü kısılır, iki taraf aynı seviyeye getirilip karıştırılır

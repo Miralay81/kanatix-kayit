@@ -1,5 +1,12 @@
 # Adım Günlüğü
 
+## v1.5.1 – 2026-12-14
+- Kaydedici mikrofonu görüşme kaynağıyla açar (telefonun yankı gidericisi devrede), destek yoksa eski kaynak
+- Uygulamadaki sert yankı kesme kaldırıldı; sadece hafif gürültü azaltma + seviye eşitleme
+- Görüntülü görüşmede ses ilk görüntü karesine hizalanır (ses önde/dudak geride hatası)
+- Görüntülü görüşme kaydında ekran kaydı ayrıca mikrofon açmaz
+- Neden: v1.5.0'da yankı/çift ses sürüyordu, sesiniz kesiliyordu, karşı taraf sizi kısık duyuyordu
+
 ## v1.5.0 – 2026-12-14
 - Görüşme sesi temizleme: yankı bastırma (karşı tarafın temiz sesi referans), gürültü kapısı, seviye eşitleme, yumuşak sınırlayıcı
 - Görüşme kayıtları .m4a; görüntülü görüşmede birleştirme başarılıysa ayrı ses dosyası silinir
