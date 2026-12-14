@@ -1,5 +1,10 @@
 # Adım Günlüğü
 
+## v1.5.0 – 2026-12-14
+- Görüşme sesi temizleme: yankı bastırma (karşı tarafın temiz sesi referans), gürültü kapısı, seviye eşitleme, yumuşak sınırlayıcı
+- Görüşme kayıtları .m4a; görüntülü görüşmede birleştirme başarılıysa ayrı ses dosyası silinir
+- Neden: görüntülü görüşmede karşı taraf hoparlörden mikrofona tekrar giriyor, yankılı ve gürültülü duyuluyordu
+
 ## v1.4.2 – 2026-12-14
 - Kaydedici başlamadan USB hata ayıklama açılır (Wi-Fi gidince Xiaomi kaydediciyi kapatmasın)
 - Wi-Fi varken 15 dk'da bir kontrol, ölmüşse yeniden başlatma

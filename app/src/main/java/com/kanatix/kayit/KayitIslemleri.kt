@@ -69,7 +69,7 @@ object KayitIslemleri {
 
     fun paylas(ctx: Context, uri: Uri) {
         val i = Intent(Intent.ACTION_SEND)
-            .setType(if (uri.toString().contains("/audio/")) "audio/ogg" else "video/mp4")
+            .setType(if (uri.toString().contains("/audio/")) "audio/*" else "video/mp4")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         ctx.startActivity(Intent.createChooser(i, "Kaydı paylaş"))

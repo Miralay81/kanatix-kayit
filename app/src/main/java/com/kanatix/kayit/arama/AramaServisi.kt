@@ -16,7 +16,7 @@ import com.kanatix.kayit.R
 
 /**
  * Kaydedici görüşme başlayınca ve bitince bu servisi uyandırır.
- * Görüşme bitince kaydı alır, .ogg yapar ve bildirim gösterir.
+ * Görüşme bitince kaydı alır, temizleyip .m4a yapar ve bildirim gösterir.
  */
 class AramaServisi : Service() {
 
@@ -115,8 +115,15 @@ class AramaServisi : Service() {
                 if (goruntulu && sonuclar.isNotEmpty()) {
                     getSharedPreferences("arama", MODE_PRIVATE).edit().putBoolean(GORUNTU_BEKLIYOR, false).apply()
                     try { getSystemService(NotificationManager::class.java).notify(ID, on("Görüntü ve ses birleştiriliyor…")) } catch (_: Exception) { }
-                    val birlesik = Birlestirici.gorusmeVideosu(this, sonuclar.last())
-                    if (birlesik != null) bittiBildirimi(birlesik, video = true)
+                    val ses = sonuclar.last()
+                    val birlesik = Birlestirici.gorusmeVideosu(this, ses)
+                    if (birlesik != null) {
+                        bittiBildirimi(birlesik, video = true)
+                        // Tek dosya kalsın: ses artık videonun içinde
+                        try { contentResolver.delete(ses.uri, null, null) } catch (_: Exception) { }
+                        sonuclar.forEach { if (it !== ses) bittiBildirimi(it) }
+                        bitir(); return@Thread
+                    }
                 }
                 sonuclar.forEach { bittiBildirimi(it) }
                 bitir()

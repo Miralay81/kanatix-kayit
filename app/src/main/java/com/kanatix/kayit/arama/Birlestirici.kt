@@ -72,7 +72,7 @@ object Birlestirici {
         is_.quitSafely()
         if (!basarili || !cikis.exists() || cikis.length() == 0L) return null
 
-        val ad = ses.ad.removeSuffix(".ogg") + "-goruntulu.mp4"
+        val ad = ses.ad.removeSuffix(".m4a").removeSuffix(".ogg") + "-goruntulu.mp4"
         val cr = ctx.contentResolver
         val hedef = cr.insert(
             MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),

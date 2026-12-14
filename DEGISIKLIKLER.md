@@ -2,6 +2,11 @@
 
 ## Bekleyen (derlenmedi)
 
+## Tamamlandı (v1.5.0 – 2026-12-14)
+- [x] 2026-12-14 – Görüntülü görüşmede karşı tarafın sesi kötü: hoparlörden mikrofona dönen yankı bastırılır (karşı tarafın temiz sesi referans alınır), mikrofon gürültüsü kısılır, iki taraf aynı seviyeye getirilip karıştırılır
+- [x] 2026-12-14 – Görüşme kayıtları .m4a (AAC) olarak kaydedilir
+- [x] 2026-12-14 – Görüntülü görüşme birleştirilince ayrı ses dosyası silinir (tek dosya)
+
 ## Tamamlandı (v1.4.2 – 2026-12-14)
 - [x] 2026-12-14 – HATA (tanı raporu): Wi-Fi'den çıkınca kaydedici ölüyor (Xiaomi, kablosuz hata ayıklama kapanınca adbd başlattığı her şeyi kapatıyor). Düzeltme: başlatmadan önce USB hata ayıklama açık tutulur (adbd kapanmasın); kaydedici ölürse Wi-Fi gelince 15 dk'da bir kontrol edip otomatik yeniden başlatma
 - [x] 2026-12-14 – Kaydedici bazen ilk denemede başlamıyor: bekleme 6 sn → 12 sn, olmazsa bir kez daha dene
