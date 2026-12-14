@@ -18,7 +18,7 @@ import kotlin.math.tanh
 /**
  * Kaydedicinin ham dosyasını (Opus paketleri; sol kanal = siz, sağ kanal = karşı taraf)
  * temizleyip tek kanallı .m4a (AAC) yapar:
- *  - Hoparlörden mikrofona geri dönen karşı taraf sesi (yankı) bastırılır
+ *  - Yankı kaynağında (kaydedicide telefonun yankı gidericisiyle) temizlenir
  *  - Mikrofondaki arka plan gürültüsü kısılır
  *  - İki taraf aynı ses seviyesine getirilip karıştırılır
  */
@@ -51,7 +51,6 @@ object Donusturucu {
     /** Yankı bastırma + gürültü kapısı + karıştırma (blok blok, akış halinde). */
     private class Temizleyici(private val kanal: Int) {
         private var mikKazanc = 1f
-        private var yankiOrani = 1.5f     // mikrofona dönen karşı taraf sesi / karşı taraf sesi
         private var gurultuTabani = 200f
         private var karsiSonAktif = -1000
         private var blokNo = 0
@@ -81,22 +80,12 @@ object Donusturucu {
                 gurultuTabani = if (mr < gurultuTabani) gurultuTabani * 0.9f + mr * 0.1f else gurultuTabani * 1.0005f + 0.05f
 
                 val karsiAktif = kanal >= 2 && kr > 250f
-                if (karsiAktif) {
-                    karsiSonAktif = blokNo
-                    // Yalnız karşı taraf konuşurken mikrofon/karşı oranını öğren (yankı oranı)
-                    val oran = mr / max(kr, 1f)
-                    if (oran < yankiOrani * 1.5f) yankiOrani = (yankiOrani * 0.995f + oran * 0.005f).coerceIn(0.05f, 8f)
-                }
-                val yankiKuyrugu = blokNo - karsiSonAktif < 15 // 150 ms
-                // Siz de konuşuyorsanız mikrofon, beklenen yankıdan belirgin yüksek olur
-                val sizKonusuyorsunuz = mr > max(kr, 1f) * yankiOrani * 6f && mr > gurultuTabani * 3f
-                val hedef = when {
-                    sizKonusuyorsunuz -> 1f
-                    karsiAktif || yankiKuyrugu -> 0.08f      // yankı: ~22 dB kıs
-                    mr < gurultuTabani * 2.5f -> 0.25f        // sadece gürültü: ~12 dB kıs
-                    else -> 1f
-                }
-                mikKazanc = if (hedef < mikKazanc) mikKazanc * 0.5f + hedef * 0.5f else mikKazanc * 0.85f + hedef * 0.15f
+                if (karsiAktif) karsiSonAktif = blokNo
+                // Yankıyı artık kaydedici kaynağında telefonun yankı gidericisi temizliyor.
+                // Burada sadece hafif gürültü kapısı: kimse konuşmazken mikrofonu yarıya indir.
+                val sizKonusuyorsunuz = mr > gurultuTabani * 3f
+                val hedef = if (!sizKonusuyorsunuz && !karsiAktif) 0.5f else 1f
+                mikKazanc = if (hedef < mikKazanc) mikKazanc * 0.9f + hedef * 0.1f else mikKazanc * 0.7f + hedef * 0.3f
 
                 // Seviye eşitleme (konuşma varken yavaşça izle)
                 if (sizKonusuyorsunuz) mikSeviye = mikSeviye * 0.98f + mr * 0.02f

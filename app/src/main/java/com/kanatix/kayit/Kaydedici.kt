@@ -96,6 +96,9 @@ class Kaydedici(
     @Volatile private var ilkAnahtarKareBekle = true
     private var sonVideoPts = -1L
     private var sonSesPts = -1L
+    /** İlk yazılan görüntü karesinin duvar saati (ms); görüntülü görüşmede sesi tam hizalamak için. */
+    @Volatile var ilkKareDuvarMs = 0L
+        private set
     @Volatile var yazilanKare = 0
         private set
 
@@ -315,6 +318,9 @@ class Kaydedici(
                                 val dilim = buf.slice()
                                 if (yaz(videoIz, dilim, yeni)) {
                                     sonVideoPts = pts
+                                    if (yazilanKare == 0) {
+                                        ilkKareDuvarMs = System.currentTimeMillis() - (simdiUs() - info.presentationTimeUs) / 1000
+                                    }
                                     yazilanKare++
                                     ilkAnahtarKareBekle = false
                                 }

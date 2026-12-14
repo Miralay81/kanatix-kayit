@@ -917,14 +917,35 @@ final class Voip {
                     .setSampleRate(SAMPLE_RATE)
                     .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                     .build();
-            return new AudioRecord.Builder()
-                    .setContext(FakeContext.get())
-                    .setAudioSource(MediaRecorder.AudioSource.MIC)
-                    .setAudioFormat(format)
-                    .setPrivacySensitive(false)
-                    .setBufferSizeInBytes(8 * AudioRecord.getMinBufferSize(
-                            SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT))
-                    .build();
+            // Kanatix: VOICE_COMMUNICATION first. It is the source the call app itself
+            // records with, so the shared input keeps the call's echo canceller and
+            // gain: the other side's voice, played on the loudspeaker, is not taken
+            // in a second time, and the call app's own microphone is not reconfigured
+            // (the other side heard the user quieter with MIC). MIC stays the fallback.
+            int[] sources = "0".equals(System.getenv("KANATIX_MIK_ILETISIM"))
+                    ? new int[] {MediaRecorder.AudioSource.MIC}
+                    : new int[] {MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.MIC};
+            Throwable last = null;
+            for (int source : sources) {
+                try {
+                    AudioRecord r = new AudioRecord.Builder()
+                            .setContext(FakeContext.get())
+                            .setAudioSource(source)
+                            .setAudioFormat(format)
+                            .setPrivacySensitive(false)
+                            .setBufferSizeInBytes(8 * AudioRecord.getMinBufferSize(
+                                    SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT))
+                            .build();
+                    if (r.getState() == AudioRecord.STATE_INITIALIZED) {
+                        Ln.i("voip: microphone source " + source);
+                        return r;
+                    }
+                    r.release();
+                } catch (Throwable t) {
+                    last = t;
+                }
+            }
+            throw new IllegalStateException("no microphone", last);
         }
 
         /** The microphone opened again once after its record failed. */

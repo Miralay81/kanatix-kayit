@@ -208,7 +208,10 @@ class KayitServisi : LifecycleService() {
             dosyaUri = uri
             val pfd = contentResolver.openFileDescriptor(uri, "rw") ?: throw IllegalStateException("Dosya açılamadı")
 
-            val k = Kaydedici(p, w, h, metrik.densityDpi, ayar.fps, bit, pfd, sesIzni, icSesIste, mikIste, gorusmeModu)
+            // Görüntülü görüşme kaydında ekran kaydı mikrofonu hiç açmaz: ses kaydediciden gelir,
+            // fazladan açılan mikrofon WhatsApp'ın mikrofonunu da bozabiliyordu.
+            val k = Kaydedici(p, w, h, metrik.densityDpi, ayar.fps, bit, pfd,
+                sesIzni && !gorusmeKaydi, icSesIste, mikIste, gorusmeModu)
             kaydedici = k
             k.baslat()
             calisiyorMu = true
@@ -271,7 +274,7 @@ class KayitServisi : LifecycleService() {
                 if (tamam && gorusmeKaydi && uri != null) {
                     getSharedPreferences("arama", MODE_PRIVATE).edit()
                         .putString(Birlestirici.VIDEO_URI, uri.toString())
-                        .putLong(Birlestirici.VIDEO_BAS, baslangicMs)
+                        .putLong(Birlestirici.VIDEO_BAS, if (k.ilkKareDuvarMs > 0) k.ilkKareDuvarMs else baslangicMs)
                         .putString(Birlestirici.VIDEO_AD, dosyaAdi)
                         .apply()
                 }
