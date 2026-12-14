@@ -20,14 +20,22 @@ object AramaKaydi {
     private const val ETIKET = "KanatixArama"
     const val KLASOR = "Recordings/Kanatix Kayıt/Görüşmeler"
 
+    @Volatile var sonHata: String? = null
+        private set
+
     data class Sonuc(val ad: String, val uri: Uri, val baslangic: Long)
 
     @Synchronized
     fun hepsiniAl(ctx: Context): List<Sonuc> {
         val sonuclar = ArrayList<Sonuc>()
+        sonHata = null
         val adlar = try { Kabuk.listele(ctx) } catch (e: Exception) {
-            Log.w(ETIKET, "Liste alınamadı", e); return sonuclar
+            Log.w(ETIKET, "Liste alınamadı", e)
+            sonHata = "Kaydediciye ulaşılamadı: ${e.message ?: e.javaClass.simpleName}"
+            Gunluk.yaz(sonHata!!)
+            return sonuclar
         }
+        Gunluk.yaz("Bekleyen kayıt: ${adlar.size}")
         for (ad in adlar) {
             val gecici = File(ctx.cacheDir, ad)
             try {

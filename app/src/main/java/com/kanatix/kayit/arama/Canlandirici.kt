@@ -30,7 +30,10 @@ object Canlandirici {
             try { Kabuk.kapat(ctx) } catch (_: Exception) { }
             return "Bu sürüm artık kullanılamaz, lütfen güncelleyin"
         }
-        if (Kabuk.calisiyorMu()) { kapaliBildirimiKaldir(ctx); return null }
+        if (Kabuk.calisiyorMu()) {
+            if (Kabuk.dogrulanmisMi(ctx)) { kapaliBildirimiKaldir(ctx); return null }
+            Gunluk.yaz("Eski belirteçli kaydedici bulundu, yeniden başlatılıyor")
+        }
         if (!Adb.eslesmisMi(ctx)) return "Arama kaydedici henüz kurulmadı"
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
             try {

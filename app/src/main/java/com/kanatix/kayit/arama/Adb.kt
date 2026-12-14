@@ -92,34 +92,56 @@ object Adb {
 
     /** mDNS ile telefonun kendi hata ayıklama kapısını bulur (eşleştirme ya da bağlantı). */
     fun kapiBul(ctx: Context, tur: String, zamanAsimiMs: Long): Int {
-        val bulunan = intArrayOf(-1)
-        val kilit = CountDownLatch(1)
-        val mdns = AdbMdns(ctx.applicationContext, tur) { _, port ->
-            if (port > 0) { bulunan[0] = port; kilit.countDown() }
-        }
-        try {
-            mdns.start()
-            kilit.await(zamanAsimiMs, TimeUnit.MILLISECONDS)
-        } finally {
-            try { mdns.stop() } catch (_: Exception) { }
-        }
-        return bulunan[0]
+        val k = Kapi.mdns(ctx, tur, zamanAsimiMs)
+        Gunluk.yaz("mDNS ($tur): " + (if (k.isEmpty()) "yok" else k.joinToString()))
+        return k.lastOrNull() ?: -1
     }
 
     /** Eşleştirme kodunu telefona verir. */
-    fun eslestir(ctx: Context, port: Int, kod: String): Boolean =
-        yonetici(ctx).pair(YEREL, port, kod.trim())
+    fun eslestir(ctx: Context, port: Int, kod: String): Boolean {
+        val tamam = yonetici(ctx).pair(YEREL, port, kod.trim())
+        Gunluk.yaz("Eşleştirme kapı $port: " + if (tamam) "tamam" else "olmadı")
+        return tamam
+    }
 
-    /** Kablosuz hata ayıklamaya bağlanır. */
+    private fun sonKapi(ctx: Context) = ctx.getSharedPreferences("arama", Context.MODE_PRIVATE).getInt("sonKapi", -1)
+    private fun sonKapiYaz(ctx: Context, p: Int) =
+        ctx.getSharedPreferences("arama", Context.MODE_PRIVATE).edit().putInt("sonKapi", p).apply()
+
+    var sonBaglantiOzeti = ""
+        private set
+
+    /** Kablosuz hata ayıklamaya bağlanır: son kapı, mDNS, sonra yerel tarama. */
     @Synchronized
     fun baglan(ctx: Context): Boolean {
         val y = yonetici(ctx)
         if (y.isConnected) return true
-        val port = kapiBul(ctx, AdbMdns.SERVICE_TYPE_TLS_CONNECT, 8000)
-        if (port <= 0) return false
-        return try { y.connect(YEREL, port) } catch (e: Exception) {
-            Log.w(ETIKET, "Bağlanılamadı", e); false
+        val denenen = LinkedHashSet<Int>()
+        fun dene(p: Int, nereden: String): Boolean {
+            if (p <= 0 || !denenen.add(p)) return false
+            val cevap = Kapi.dene(p)
+            Gunluk.yaz("Kapı $p ($nereden): $cevap")
+            if (cevap != Kapi.Cevap.ADBD) return false
+            return try {
+                val tamam = y.connect(YEREL, p)
+                Gunluk.yaz("Kapı $p bağlantı: " + if (tamam) "tamam" else "reddedildi")
+                if (tamam) sonKapiYaz(ctx, p)
+                tamam
+            } catch (e: Exception) {
+                Gunluk.yaz("Kapı $p bağlantı hatası: ${e.javaClass.simpleName} ${e.message ?: ""}")
+                false
+            }
         }
+        if (dene(sonKapi(ctx), "son kullanılan")) { sonBaglantiOzeti = "son kapı"; return true }
+        val mdns = Kapi.mdns(ctx, AdbMdns.SERVICE_TYPE_TLS_CONNECT, 6000)
+        Gunluk.yaz("mDNS kapıları: " + (if (mdns.isEmpty()) "yok" else mdns.joinToString()))
+        for (p in mdns) if (dene(p, "mDNS")) { sonBaglantiOzeti = "mDNS $p"; return true }
+        Gunluk.yaz("Yerel kapılar taranıyor…")
+        val bulunan = Kapi.tara(denenen)
+        Gunluk.yaz("Tarama sonucu: " + if (bulunan > 0) "$bulunan" else "bulunamadı")
+        if (dene(bulunan, "tarama")) { sonBaglantiOzeti = "tarama $bulunan"; return true }
+        sonBaglantiOzeti = "bağlanılamadı (mDNS: ${mdns.size} kapı, tarama: ${if (bulunan > 0) bulunan else "yok"})"
+        return false
     }
 
     fun bagliMi(ctx: Context) = try { yonetici(ctx).isConnected } catch (_: Exception) { false }

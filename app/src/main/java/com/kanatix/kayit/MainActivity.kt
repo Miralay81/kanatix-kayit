@@ -110,18 +110,25 @@ class MainActivity : AppCompatActivity() {
         val yazi = findViewById<TextView>(R.id.aramaDurumYazi)
         Thread {
             val ctx = applicationContext
-            var calisiyor = com.kanatix.kayit.arama.Kabuk.calisiyorMu()
+            var calisiyor = com.kanatix.kayit.arama.Kabuk.calisiyorMu() &&
+                com.kanatix.kayit.arama.Kabuk.dogrulanmisMi(ctx)
             val eslesmis = com.kanatix.kayit.arama.Adb.eslesmisMi(ctx)
             if (!calisiyor && eslesmis) {
-                calisiyor = com.kanatix.kayit.arama.Canlandirici.dene(ctx, bildir = false) == null
+                runOnUiThread { yazi.text = "Arama kaydedici başlatılıyor…" }
+                calisiyor = com.kanatix.kayit.arama.Canlandirici.dene(ctx, bildir = true) == null
             } else if (calisiyor) {
                 try { com.kanatix.kayit.arama.AramaKaydi.hepsiniAl(ctx) } catch (_: Exception) { }
             }
             runOnUiThread {
                 yazi.text = when {
                     calisiyor -> "Arama kaydedici: çalışıyor ✓"
-                    eslesmis -> "Arama kaydedici: kapalı (Wi-Fi açık olmalı)"
+                    eslesmis -> "⚠ Arama kaydedici KAPALI — görüşmeler kaydedilmiyor. Dokunun."
                     else -> "Arama kaydedici: kurulmadı"
+                }
+                yazi.setTextColor(androidx.core.content.ContextCompat.getColor(this,
+                    if (calisiyor) R.color.soluk else if (eslesmis) R.color.kirmizi else R.color.soluk))
+                yazi.setOnClickListener {
+                    startActivity(Intent(this, com.kanatix.kayit.arama.AramaKurulumActivity::class.java))
                 }
             }
         }.start()

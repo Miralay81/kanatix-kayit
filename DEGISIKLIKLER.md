@@ -1,10 +1,13 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [ ] 2026-12-13 – HATA: uygulama silinip hemen yeniden kurulunca eski kaydedici eski belirteçle çalışmaya devam ediyor; "çalışıyor" görünüyor ama kayıtlar alınamıyor/uyarılar reddediliyor. Düzeltme: durum kontrolü kimlik doğrulamalı yapılsın, belirteç uyuşmazsa kaydedici otomatik yeniden başlatılsın; "Bekleyen kayıt yok" yerine gerçek hata yazılsın
-- [ ] 2026-12-13 – Arama Kaydedici ekranına "Tanı raporu" düğmesi: kaydedici günlüğü + bekleyen kayıtlar + durum, paylaş/kopyala (çalışıyor görünüp kaydetmeme sorununu bulmak için)
-- [ ] 2026-12-13 – Ekran kaydında mikrofon sesi kötü / arka plan gürültüsü: telefonun gürültü engelleme + otomatik seviye efektleri, yükseltme en fazla 3 kat, sessizlikte gürültü kapısı
-- [ ] 2026-12-13 – Arama kaydedici kapalı/kurulmamışsa ana ekranda kırmızı uyarı + bildirim (yeniden kurulumdan sonra eşleştirme gerektiği fark edilsin)
+
+## Tamamlandı (v1.4.1 – 2026-12-14)
+- [x] 2026-12-13 – HATA: uygulama silinip hemen yeniden kurulunca eski kaydedici eski belirteçle çalışmaya devam ediyor; "çalışıyor" görünüyor ama kayıtlar alınamıyor/uyarılar reddediliyor. Düzeltme: durum kontrolü kimlik doğrulamalı yapılsın, belirteç uyuşmazsa kaydedici otomatik yeniden başlatılsın; "Bekleyen kayıt yok" yerine gerçek hata yazılsın
+- [x] 2026-12-13 – Arama Kaydedici ekranına "Tanı raporu" düğmesi: kaydedici günlüğü + bekleyen kayıtlar + durum, paylaş/kopyala (çalışıyor görünüp kaydetmeme sorununu bulmak için)
+- [x] 2026-12-13 – Ekran kaydında mikrofon sesi kötü / arka plan gürültüsü: telefonun gürültü engelleme + otomatik seviye efektleri, yükseltme en fazla 3 kat, sessizlikte gürültü kapısı
+- [x] 2026-12-13 – Arama kaydedici kapalı/kurulmamışsa ana ekranda kırmızı uyarı + bildirim (yeniden kurulumdan sonra eşleştirme gerektiği fark edilsin)
+- [x] 2026-12-14 – HATA: eşleştirmeden sonra "Kablosuz hata ayıklamaya bağlanılamadı" (kapı mDNS ile bulunamıyordu). Düzeltme: son kapı → mDNS (her kapı doğrulanır) → 127.0.0.1 kapı taraması
 
 ## Tamamlandı (v1.4.0 – 2026-12-13)
 - [x] 2026-12-13 – Zorunlu güncelleme sertleştirme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz, lütfen yeni sürüme güncelleyin" tam ekran uyarı; eski sürümde HİÇBİR özellik çalışmaz (ekran kaydı, kutucuk, düzenleme, arama kaydedici dahil — kaydedici durdurulur); arka planda düzenli kontrol + bildirim

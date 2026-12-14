@@ -1,5 +1,12 @@
 # Adım Günlüğü
 
+## v1.4.1 – 2026-12-14
+- Hata ayıklama kapısı bulma: son kapı, doğrulanmış mDNS, olmazsa yerel kapı taraması (eşleşip bağlanamama hatası)
+- Eski belirteçli kaydedici algılanıp yeniden başlatılır; "Bekleyen kayıt yok" yerine gerçek hata
+- Tanı raporu düğmesi (uygulama + kaydedici günlüğü, kopyala/paylaş)
+- Ana ekranda arama kaydedici kapalıysa kırmızı uyarı
+- Mikrofon: gürültü engelleme + yankı giderme, yükseltme en fazla 3 kat, gürültü kapısı
+
 ## v1.4.0 – 2026-12-13
 - Zorunlu güncelleme: yeni sürüm çıkınca "Bu sürüm artık kullanılamaz" tam ekranı; ekran kaydı, kutucuk, düzenleme ve arama kaydedici durur; arka planda ~3 saatte bir kontrol + bildirim
 - Görüntülü görüşme: bildirimde "Ses + görüntü" → Android onayı → ekran kaydı; görüşme bitince görüntü ile iki taraflı ses birleşir

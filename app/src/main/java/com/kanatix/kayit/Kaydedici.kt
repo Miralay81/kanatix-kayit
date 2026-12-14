@@ -148,7 +148,12 @@ class Kaydedici(
                 kaynak, ORNEK_HIZI, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT, max(mMin, CERCEVE * 2) * 4
             )
-            if (r.state == AudioRecord.STATE_INITIALIZED) mikKayit = r else r.release()
+            if (r.state == AudioRecord.STATE_INITIALIZED) {
+                mikKayit = r
+                // Telefonun kendi gürültü engelleme ve yankı giderme özellikleri (varsa)
+                try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(r.audioSessionId)?.enabled = true } catch (_: Exception) { }
+                try { if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true } catch (_: Exception) { }
+            } else r.release()
         } catch (e: Exception) {
             Log.w(ETIKET, "Mikrofon açılamadı", e)
         }
@@ -337,7 +342,8 @@ class Kaydedici(
         var eosZamani = 0L
         // Otomatik mikrofon yükseltme: kısık sesi yükseltir, yüksek seste kısar
         var zarf = 0f
-        var kazanc = 2f
+        var kazanc = 1.5f
+        var kapi = 1f
 
         while (!bitti) {
             if (!eosGonderildi) {
@@ -363,12 +369,14 @@ class Kaydedici(
                         var mikTepe = 0
                         for (i in 0 until n) { val a = kotlin.math.abs(mikBuf[i].toInt()); if (a > mikTepe) mikTepe = a }
                         zarf = if (mikTepe > zarf) mikTepe.toFloat() else zarf * 0.97f + mikTepe * 0.03f
-                        val hedef = if (zarf < 250f) kazanc else (12000f / zarf).coerceIn(1f, 6f)
-                        kazanc = if (hedef < kazanc) hedef else kazanc + (hedef - kazanc) * 0.04f
+                        val hedef = if (zarf < 400f) kazanc else (10000f / zarf).coerceIn(1f, 3f)
+                        kazanc = if (hedef < kazanc) hedef else kazanc + (hedef - kazanc) * 0.03f
+                        // Gürültü kapısı: konuşma yokken arka plan sesini kıs
+                        kapi = if (mikTepe < 350) (kapi * 0.85f).coerceAtLeast(0.2f) else (kapi + 0.3f).coerceAtMost(1f)
                     }
                     var tepe = 0
                     for (i in 0 until n) {
-                        val m = if (mik != null) (mikBuf[i] * kazanc).toInt() else 0
+                        val m = if (mik != null) (mikBuf[i] * kazanc * kapi).toInt() else 0
                         val l = if (i * 2 < icOkunan) icBuf[i * 2].toInt() else 0
                         val r = if (i * 2 + 1 < icOkunan) icBuf[i * 2 + 1].toInt() else 0
                         karisik[i * 2] = kirp(l + m)

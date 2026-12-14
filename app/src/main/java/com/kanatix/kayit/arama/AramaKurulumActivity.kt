@@ -79,9 +79,10 @@ class AramaKurulumActivity : AppCompatActivity() {
         dugme("Bekleyen kayıtları şimdi al") {
             arkada("Alınıyor…") {
                 val s = AramaKaydi.hepsiniAl(this)
-                if (s.isEmpty()) "Bekleyen kayıt yok" else "${s.size} görüşme kaydedildi"
+                AramaKaydi.sonHata ?: if (s.isEmpty()) "Bekleyen kayıt yok" else "${s.size} görüşme kaydedildi"
             }
         }
+        dugme("Tanı raporu (sorun olursa gönderin)") { taniRaporu() }
         dugme("Görüşmelerim") {
             startActivity(Intent(this, KayitlarActivity::class.java).putExtra(KayitlarActivity.EKSTRA_GORUSME, true))
         }
@@ -112,7 +113,7 @@ class AramaKurulumActivity : AppCompatActivity() {
 
     private fun durumYenile() {
         Thread {
-            val calisiyor = Kabuk.calisiyorMu()
+            val calisiyor = Kabuk.calisiyorMu() && Kabuk.dogrulanmisMi(this)
             val eslesmis = Adb.eslesmisMi(this)
             runOnUiThread {
                 durumYazi.text = when {
@@ -121,6 +122,43 @@ class AramaKurulumActivity : AppCompatActivity() {
                     else -> "Durum: Kurulmadı — aşağıdaki adımları izleyin"
                 }
                 durumYazi.setTextColor(ContextCompat.getColor(this, if (calisiyor) R.color.altin else R.color.kirmizi))
+            }
+        }.start()
+    }
+
+    private fun taniRaporu() {
+        durumYazi.text = "Rapor hazırlanıyor… (15 sn kadar sürebilir)"
+        Thread {
+            val ping = Kabuk.calisiyorMu()
+            val dogru = ping && Kabuk.dogrulanmisMi(this)
+            val izin = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            val wifiAdb = try { Settings.Global.getInt(contentResolver, "adb_wifi_enabled", -1) } catch (_: Exception) { -2 }
+            val baglanti = try { Adb.baglan(this) } catch (_: Exception) { false }
+            val rapor = buildString {
+                appendLine("KANATIX KAYIT TANI RAPORU")
+                appendLine("Sürüm: ${com.kanatix.kayit.BuildConfig.VERSION_NAME} (${com.kanatix.kayit.BuildConfig.VERSION_CODE})")
+                appendLine("Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+                appendLine("Eşleşmiş: ${Adb.eslesmisMi(this@AramaKurulumActivity)}")
+                appendLine("Kaydedici cevap veriyor: $ping, kimlik doğru: $dogru")
+                appendLine("Ayar yazma izni: $izin, kablosuz hata ayıklama ayarı: $wifiAdb")
+                appendLine("Hata ayıklama bağlantısı: $baglanti (${Adb.sonBaglantiOzeti})")
+                appendLine()
+                appendLine("--- Uygulama günlüğü ---")
+                appendLine(Gunluk.hepsi())
+                appendLine()
+                appendLine("--- Kaydedici günlüğü ---")
+                appendLine(if (baglanti) Kabuk.kayitciGunlugu(this@AramaKurulumActivity) else "(bağlantı yok)")
+            }
+            runOnUiThread {
+                durumYenile()
+                val pano = getSystemService(android.content.ClipboardManager::class.java)
+                pano.setPrimaryClip(android.content.ClipData.newPlainText("Kanatix tanı raporu", rapor))
+                Toast.makeText(this, "Rapor kopyalandı. Sohbete yapıştırabilir ya da paylaşabilirsiniz.", Toast.LENGTH_LONG).show()
+                startActivity(Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, rapor),
+                    "Tanı raporunu paylaş"
+                ))
             }
         }.start()
     }

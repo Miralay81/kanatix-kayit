@@ -56,9 +56,23 @@ object Kabuk {
         }
     } catch (_: Exception) { false }
 
+    /** Kaydedici çalışıyor VE bizim belirtecimizi tanıyor mu? */
+    fun dogrulanmisMi(ctx: Context): Boolean = try {
+        komut(ctx, 'L'.code, 4000) { it.getInputStream().bufferedReader().readLines() }; true
+    } catch (e: Exception) {
+        Gunluk.yaz("Kaydedici kimlik kontrolü olmadı: ${e.message ?: e.javaClass.simpleName}"); false
+    }
+
+    /** Kaydedicinin kendi günlüğünün son satırları (bağlıysa). */
+    fun kayitciGunlugu(ctx: Context, satir: Int = 60): String = try {
+        if (!Adb.bagliMi(ctx) && !Adb.baglan(ctx)) "(hata ayıklamaya bağlanılamadı)"
+        else Adb.calistir(ctx, "tail -n $satir $GUNLUK 2>&1; echo ---; ls -la /data/local/tmp 2>&1 | grep -i kanatix")
+    } catch (e: Exception) { "(okunamadı: ${e.message})" }
+
     /** Hata ayıklama bağlantısı üzerinden kaydediciyi başlatır. */
     fun baslat(ctx: Context): String? {
-        if (!Adb.bagliMi(ctx) && !Adb.baglan(ctx)) return "Kablosuz hata ayıklamaya bağlanılamadı"
+        Gunluk.yaz("Kaydedici başlatılıyor")
+        if (!Adb.bagliMi(ctx) && !Adb.baglan(ctx)) return "Kablosuz hata ayıklamaya bağlanılamadı — ${Adb.sonBaglantiOzeti}"
         // Eski kopyayı kapat
         try { komut(ctx, 'Q'.code) { } } catch (_: Exception) { }
         Adb.calistir(ctx, "pkill -f $ANA_SINIF; true")
@@ -67,7 +81,7 @@ object Kabuk {
         val hazir = File(dizin, VARLIK)
         ctx.assets.open(VARLIK).use { g -> hazir.outputStream().use { g.copyTo(it) } }
         val kopya = Adb.calistir(ctx, "cp '${hazir.absolutePath}' $CIHAZ_YOLU && chmod 600 $CIHAZ_YOLU && echo tamam")
-        if (!kopya.contains("tamam")) return "Kaydedici kopyalanamadı: $kopya"
+        if (!kopya.contains("tamam")) { Gunluk.yaz("Kopyalama: $kopya"); return "Kaydedici kopyalanamadı: $kopya" }
 
         // Arama geçmişi ve kişiler (dosya adına kişi yazmak için), ayar yazma (hata ayıklamayı açık tutmak için)
         Adb.calistir(ctx, "pm grant ${ctx.packageName} android.permission.WRITE_SECURE_SETTINGS 2>&1; true")
@@ -81,10 +95,11 @@ object Kabuk {
         )
         repeat(24) {
             Thread.sleep(250)
-            if (calisiyorMu()) return null
+            if (calisiyorMu()) { Gunluk.yaz("Kaydedici başladı"); return null }
         }
         val gunluk = try { Adb.calistir(ctx, "tail -n 15 $GUNLUK") } catch (_: Exception) { "" }
         Log.w(ETIKET, "Kaydedici başlamadı: $gunluk")
+        Gunluk.yaz("Kaydedici başlamadı:\n$gunluk")
         return "Kaydedici başlamadı"
     }
 
