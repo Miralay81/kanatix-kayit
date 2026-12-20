@@ -27,6 +27,7 @@ class AramaServisi : Service() {
         const val TOPLA = "com.kanatix.kayit.TOPLA"
         private const val BASLADI = "com.kanatix.kayit.CALL_STARTED"
         private const val BITTI = "com.kanatix.kayit.CALL_ENDED"
+        private const val KABLO = "com.kanatix.kayit.CABLE"
         const val KAYDET = "com.kanatix.kayit.SORU_KAYDET"
         private const val HAYIR = "com.kanatix.kayit.SORU_HAYIR"
         /** Görüntülü: sesi kaydedici alır, görüntüyü ekran kaydı; görüşme bitince birleştirilir. */
@@ -128,6 +129,7 @@ class AramaServisi : Service() {
                 sonuclar.forEach { bittiBildirimi(it) }
                 bitir()
             }.start()
+            KABLO -> Thread { kabloIzle(); bitir() }.start()
             else -> bitir()
         }
         return START_NOT_STICKY
@@ -177,6 +179,37 @@ class AramaServisi : Service() {
             .addAction(0, "Hayır", niyet(HAYIR, 22))
             .build()
         try { getSystemService(NotificationManager::class.java).notify(SORU_ID, n) } catch (_: SecurityException) { }
+    }
+
+    /**
+     * Bilgisayar kablosu çıkınca (Xiaomi'de 2026-12-20 ölçüldü: adbd yeniden başladı, kaydedici gitti)
+     * kaydedici ölmeden ~3 sn önce uygulamayı uyandırır (JemRec CableWatch). 8 sn izlenir; giderse
+     * kablosuz hata ayıklama kapatılıp açılır (Android adbd'yi yeniden başlatsın) ve kaydedici başlatılır.
+     */
+    private fun kabloIzle() {
+        val pm = getSystemService(android.os.PowerManager::class.java)
+        val kilit = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "kanatix:kablo")
+        kilit.acquire(90_000L)
+        try {
+            Gunluk.yaz("Kablo değişti, kaydedici izleniyor")
+            var gitti = false
+            for (i in 0 until 16) {
+                Thread.sleep(500)
+                if (!Kabuk.calisiyorMu()) { gitti = true; break }
+            }
+            if (!gitti) { Gunluk.yaz("Kablo: kaydedici yerinde"); return }
+            Gunluk.yaz("Kablo: kaydedici gitti, yeniden başlatılıyor")
+            try { android.provider.Settings.Global.putInt(contentResolver, "adb_wifi_enabled", 0) } catch (_: Exception) { }
+            Thread.sleep(1000)
+            for (deneme in 1..3) {
+                val hata = Canlandirici.dene(this, bildir = deneme == 3)
+                if (hata == null) { Gunluk.yaz("Kablo: kaydedici geri geldi"); return }
+                Gunluk.yaz("Kablo: deneme $deneme olmadı: $hata")
+                Thread.sleep(5000)
+            }
+        } finally {
+            if (kilit.isHeld) kilit.release()
+        }
     }
 
     private fun bitir() {

@@ -1,6 +1,7 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [x] 2026-12-20 – (kod hazır) HATA (telefonda ölçüldü): bilgisayar USB kablosu çıkınca hata ayıklama hizmeti yeniden başlıyor, kaydedici gidiyor. Kaydedici ölmeden önce uygulamayı uyandırıyordu ama uygulama bu uyarıyı yok sayıyordu. Artık 8 sn izlenir, giderse kablosuz hata ayıklama kapatılıp açılır ve kaydedici kendiliğinden yeniden başlatılır (JemRec yöntemi)
 - [x] 2026-12-20 – (kod hazır) HATA: yeniden kurulumdan sonra eşleştirme bildirimi gelmiyor (telefon kaydında Kanatix Kayıt'ın hiç bildirimi yok; bildirim izni kapalı). "Eşleştirmeyi başlat" artık bildirimler kapalıysa uyarır ve bildirim ayarını açar
 
 ## Tamamlandı (v1.5.2 – 2026-12-20)
