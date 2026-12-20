@@ -23,6 +23,8 @@ import com.kanatix.kayit.kenarBosluklari
 /** Arama kaydedici kurulum ve durum ekranı. */
 class AramaKurulumActivity : AppCompatActivity() {
 
+    companion object { const val USB_DUZELT = "usb_duzelt" }
+
     private lateinit var durumYazi: TextView
     private lateinit var kok: LinearLayout
 
@@ -111,6 +113,10 @@ class AramaKurulumActivity : AppCompatActivity() {
                     }
                 }
                 .setNegativeButton("Vazgeç", null).show()
+        }
+
+        if (intent?.getBooleanExtra(USB_DUZELT, false) == true) {
+            arkada("USB ayarı düzeltiliyor…") { Canlandirici.usbDuzelt(this) }
         }
 
         yazi("\nGörüşme kaydı yöntemi açık kaynak JemRec uygulamasından alınmıştır (Apache 2.0 lisansı).", 11f, R.color.soluk)

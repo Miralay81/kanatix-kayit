@@ -190,6 +190,13 @@ object Kabuk {
         s.getInputStream().bufferedReader().readLine() ?: ""
     }
 
+    /** JemRec "U" komutu: 0 = Varsayılan USB yapılandırmasını oku, 1 = "Veri aktarımı yok" yap.
+     *  Cevap: "USB default N" (0 = veri yok), "USB setting" (yazılacak), "USB busy", "USB unreadable". */
+    fun usbVarsayilan(ctx: Context, deger: Int): String = komut(ctx, 'U'.code) { s ->
+        s.getOutputStream().apply { write(deger); flush() }
+        s.getInputStream().bufferedReader().readLine() ?: ""
+    }
+
     fun kapat(ctx: Context) = try { komut(ctx, 'Q'.code) { it.getInputStream().bufferedReader().readLine() } } catch (_: Exception) { null }
 
     fun okuHepsi(g: InputStream) = g.readBytes()

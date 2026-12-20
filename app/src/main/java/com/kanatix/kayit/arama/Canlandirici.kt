@@ -34,7 +34,7 @@ object Canlandirici {
             return "Bu sürüm artık kullanılamaz, lütfen güncelleyin"
         }
         if (Kabuk.calisiyorMu()) {
-            if (Kabuk.dogrulanmisMi(ctx)) { kapaliBildirimiKaldir(ctx); return null }
+            if (Kabuk.dogrulanmisMi(ctx)) { kapaliBildirimiKaldir(ctx); usbKontrol(ctx); return null }
             Gunluk.yaz("Eski belirteçli kaydedici bulundu, yeniden başlatılıyor")
         }
         if (!Adb.eslesmisMi(ctx)) return "Arama kaydedici henüz kurulmadı"
@@ -53,6 +53,7 @@ object Canlandirici {
                 return dene(ctx, bildir)
             }
             try { Gunluk.yaz("Eşleşmeyi koru: ${Kabuk.eslesmeyiKoru(ctx)}") } catch (_: Exception) { }
+            usbKontrol(ctx)
             kapaliBildirimiKaldir(ctx)
             try { AramaKaydi.hepsiniAl(ctx) } catch (_: Exception) { }
         } else if (bildir) {
@@ -83,6 +84,62 @@ object Canlandirici {
         val kayip = a.getInt("kablosuzKayip", 0) + 1
         a.edit().putInt("kablosuzKayip", kayip).putBoolean("kablosuzAcikKalsin", kayip >= 2).apply()
         return false  // yeniden başlatılır; iki kez üst üste olursa kablosuz açık bırakılır
+    }
+
+    private const val USB_ID = 94
+
+    /**
+     * Ekran kilidi kaydediciyi kapatmasın (2026-12-20 telefonda ölçüldü, JemRec #131): şifreli kilit +
+     * "Varsayılan USB yapılandırması" veri modundaysa her kilitlenme/açılışta hata ayıklama hizmeti
+     * yeniden başlar, kaydedici gider. Ayar okunur; veri modundaysa düzeltme düğmeli bildirim gösterilir.
+     */
+    fun usbKontrol(ctx: Context) {
+        val cevap = try { Kabuk.usbVarsayilan(ctx, 0) } catch (e: Exception) { return }
+        val deger = cevap.removePrefix("USB default ").trim().toLongOrNull() ?: return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val kilitli = try { ctx.getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure } catch (_: Exception) { true }
+        if (deger == 0L || !kilitli) { nm.cancel(USB_ID); return }
+        Gunluk.yaz("Varsayılan USB yapılandırması veri modunda ($deger): kilitte kaydedici kapanır")
+        AramaServisi.kanallar(ctx)
+        val ac = PendingIntent.getActivity(
+            ctx, 11, Intent(ctx, AramaKurulumActivity::class.java)
+                .putExtra(AramaKurulumActivity.USB_DUZELT, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = NotificationCompat.Builder(ctx, KANAL)
+            .setSmallIcon(R.drawable.ic_bildirim)
+            .setContentTitle("Ekran kilidi arama kaydediciyi kapatıyor")
+            .setContentText("Düzeltmek için dokunun: Varsayılan USB yapılandırması → Veri aktarımı yok")
+            .setStyle(NotificationCompat.BigTextStyle().bigText(
+                "Telefon kilitlenince arama kaydedici kapanıyor, kilitliyken gelen aramalar kaydedilmez. " +
+                "\"Düzelt\"e basın: Geliştirici seçeneklerindeki Varsayılan USB yapılandırması \"Veri aktarımı yok\" yapılır. " +
+                "(Bilgisayara takınca önce sadece şarj olur; dosya aktarmak için bildirimden seçersiniz.)"))
+            .setContentIntent(ac)
+            .addAction(0, "Düzelt", ac)
+            .setOnlyAlertOnce(true)
+            .build()
+        try { nm.notify(USB_ID, n) } catch (_: SecurityException) { }
+    }
+
+    /** "Veri aktarımı yok" yazar; yazma hata ayıklama hizmetini yeniden başlatabilir, kaydedici giderse geri getirir. */
+    fun usbDuzelt(ctx: Context): String {
+        if (!Kabuk.calisiyorMu()) dene(ctx, bildir = false)?.let { return "Önce kaydedici başlatılamadı: $it" }
+        val cevap = try { Kabuk.usbVarsayilan(ctx, 1) } catch (e: Exception) { return "Kaydediciye ulaşılamadı: ${e.message}" }
+        Gunluk.yaz("USB düzelt: $cevap")
+        return when {
+            cevap == "USB busy" -> "Görüşme sürerken değiştirilmez, görüşmeden sonra tekrar deneyin"
+            cevap == "USB unreadable" -> "Telefon ayarı okumaya izin vermedi. Elle: Geliştirici seçenekleri › Varsayılan USB yapılandırması › Veri aktarımı yok"
+            cevap.startsWith("USB default 0") -> {
+                ctx.getSystemService(NotificationManager::class.java).cancel(USB_ID); "Ayar zaten doğru ✓"
+            }
+            cevap == "USB setting" -> {
+                Thread.sleep(4000)
+                if (!Kabuk.calisiyorMu()) dene(ctx, bildir = true)
+                ctx.getSystemService(NotificationManager::class.java).cancel(USB_ID)
+                "Düzeltildi ✓ Ekran kilidi artık kaydediciyi kapatmaz"
+            }
+            else -> "Beklenmeyen cevap: $cevap"
+        }
     }
 
     private fun kapaliBildirimi(ctx: Context, hata: String) {
