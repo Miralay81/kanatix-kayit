@@ -1,7 +1,9 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [x] 2026-12-20 – (kod hazır) HATA: görüntülü görüşme videosunda ses dudaktan sonra geliyor. Kök neden: ses ile görüntü duvar saati + dosya adındaki zamanla hizalanıyor, üstüne Transformer yeniden kodluyordu. Kaydedici ses paketlerini, ekran kaydı da kareleri aynı tekdüze saatle (System.nanoTime) damgalıyor: artık ses ilk kareye göre bu ortak saatle tam yerine konur, görüntü yeniden kodlanmadan kopyalanır (daha hızlı, kalite kaybı yok). Uygulama günlüğüne hizalama farkı yazılır
+
+## Tamamlandı (v1.5.5 – 2026-12-20)
+- [x] 2026-12-20 – HATA: görüntülü görüşme videosunda ses dudaktan sonra geliyor. Kök neden: ses ile görüntü duvar saati + dosya adındaki zamanla hizalanıyor, üstüne Transformer yeniden kodluyordu. Kaydedici ses paketlerini, ekran kaydı da kareleri aynı tekdüze saatle (System.nanoTime) damgalıyor: artık ses ilk kareye göre bu ortak saatle tam yerine konur, görüntü yeniden kodlanmadan kopyalanır (daha hızlı, kalite kaybı yok). Uygulama günlüğüne hizalama farkı yazılır
 
 ## Tamamlandı (v1.5.4 – 2026-12-20)
 - [x] 2026-12-20 – Görüşme kaydı dosya adı: "cakir" kalktı, önce kişi sonra tarih-saat → Ahmet Yılmaz-2026-12-20_11-05.m4a (rehberde yoksa numara, o da yoksa "Bilinmeyen"; görüntülü: ...-goruntulu.mp4). Ekran kayıtları aynı kalır

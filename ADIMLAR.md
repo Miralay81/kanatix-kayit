@@ -1,5 +1,9 @@
 # Adım Günlüğü
 
+## v1.5.5 – 2026-12-20
+- Görüntülü görüşme: ses ile görüntü ortak tekdüze saatle hizalanır; görüntü yeniden kodlanmadan kopyalanır (Transformer kaldırıldı)
+- Neden: ses dudaktan sonra geliyordu
+
 ## v1.5.4 – 2026-12-20
 - Ekran kilidi kaydediciyi kapatıyordu (Varsayılan USB yapılandırması veri modu): uygulama kontrol eder, bildirimle tek dokunuşta düzeltir
 - Hata ayıklama komutlarına ve bağlantıya süre sınırı ("Başlatılıyor…"da takılma)
