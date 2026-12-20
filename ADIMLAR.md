@@ -1,5 +1,12 @@
 # Adım Günlüğü
 
+## v1.5.2 – 2026-12-20
+- Kaydedici başlayınca kablosuz hata ayıklama kapatılır, USB hata ayıklama açık kalır (JemRec yöntemi): Wi-Fi gidince kaydedici artık ölmez
+- Wi-Fi bağlanınca Android haber verir, kaydedici kapalıysa hemen başlatılır
+- USB hata ayıklama kendiliğinden kapanırsa geri açılır
+- Eşleşmenin 7 gün sonra unutulması kapatılır
+- Neden: Wi-Fi'den çıkınca kayıt duruyor, aynı Wi-Fi'ye dönünce başlamıyordu
+
 ## v1.5.1 – 2026-12-14
 - Kaydedici mikrofonu görüşme kaynağıyla açar (telefonun yankı gidericisi devrede), destek yoksa eski kaynak
 - Uygulamadaki sert yankı kesme kaldırıldı; sadece hafif gürültü azaltma + seviye eşitleme
