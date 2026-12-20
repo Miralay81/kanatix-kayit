@@ -60,7 +60,8 @@ object AramaKaydi {
             ?.replace(Regex("[^\\p{L}\\p{N} ._-]"), "")?.trim()?.take(40)
         val tarih = Instant.ofEpochMilli(baslangic).atZone(Zaman.TURKIYE)
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm"))
-        val ad = "cakir-$tarih" + (if (!kisi.isNullOrEmpty()) "-$kisi" else "") + ".m4a"
+        // Görüşme dosya adı: Kişi-YYYY-AA-GG_SS-DD (rehberde yoksa numara, o da yoksa "Bilinmeyen")
+        val ad = (if (!kisi.isNullOrEmpty()) kisi else "Bilinmeyen") + "-$tarih.m4a"
 
         val cr = ctx.contentResolver
         val uri = cr.insert(
