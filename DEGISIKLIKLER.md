@@ -1,8 +1,10 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [x] 2026-12-20 – (kod hazır) HATA (telefonda ölçüldü): bilgisayar USB kablosu çıkınca hata ayıklama hizmeti yeniden başlıyor, kaydedici gidiyor. Kaydedici ölmeden önce uygulamayı uyandırıyordu ama uygulama bu uyarıyı yok sayıyordu. Artık 8 sn izlenir, giderse kablosuz hata ayıklama kapatılıp açılır ve kaydedici kendiliğinden yeniden başlatılır (JemRec yöntemi)
-- [x] 2026-12-20 – (kod hazır) HATA: yeniden kurulumdan sonra eşleştirme bildirimi gelmiyor (telefon kaydında Kanatix Kayıt'ın hiç bildirimi yok; bildirim izni kapalı). "Eşleştirmeyi başlat" artık bildirimler kapalıysa uyarır ve bildirim ayarını açar
+
+## Tamamlandı (v1.5.3 – 2026-12-20)
+- [x] 2026-12-20 – HATA (telefonda ölçüldü): bilgisayar USB kablosu çıkınca hata ayıklama hizmeti yeniden başlıyor, kaydedici gidiyor. Kaydedici ölmeden önce uygulamayı uyandırıyordu ama uygulama bu uyarıyı yok sayıyordu. Artık 8 sn izlenir, giderse kablosuz hata ayıklama kapatılıp açılır ve kaydedici kendiliğinden yeniden başlatılır (JemRec yöntemi)
+- [x] 2026-12-20 – HATA: yeniden kurulumdan sonra eşleştirme bildirimi gelmiyor (telefon kaydında Kanatix Kayıt'ın hiç bildirimi yok; bildirim izni kapalı). "Eşleştirmeyi başlat" artık bildirimler kapalıysa uyarır ve bildirim ayarını açar
 
 ## Tamamlandı (v1.5.2 – 2026-12-20)
 - [x] 2026-12-20 – HATA: Wi-Fi'den çıkınca arama kaydedici duruyor. Orijinal JemRec ile karşılaştırıldı: JemRec kaydedici başladıktan sonra kablosuz hata ayıklamayı kapatıyor (USB hata ayıklama açık kalıyor); kablosuz açık kalırsa Wi-Fi gidince Android onu kapatıp hata ayıklama hizmetini yeniden başlatıyor ve kaydedici de ölüyor. Bizde bu adım eksikti → eklendi (kapatınca kaydedici giderse iki denemeden sonra bu telefonda açık bırakılır)

@@ -1,5 +1,9 @@
 # Adım Günlüğü
 
+## v1.5.3 – 2026-12-20
+- Bilgisayar kablosu çıkınca kaydedici kapanıyordu (telefonda ölçüldü): kaydedicinin uyarısı artık dinleniyor, kaydedici kendiliğinden yeniden başlatılıyor
+- Eşleştirme: bildirimler kapalıysa uyarı ve bildirim ayarına yönlendirme
+
 ## v1.5.2 – 2026-12-20
 - Kaydedici başlayınca kablosuz hata ayıklama kapatılır, USB hata ayıklama açık kalır (JemRec yöntemi): Wi-Fi gidince kaydedici artık ölmez
 - Wi-Fi bağlanınca Android haber verir, kaydedici kapalıysa hemen başlatılır
