@@ -123,7 +123,9 @@ object Adb {
             Gunluk.yaz("Kapı $p ($nereden): $cevap")
             if (cevap != Kapi.Cevap.ADBD) return false
             return try {
-                val tamam = y.connect(YEREL, p)
+                val is_ = isci.submit<Boolean> { y.connect(YEREL, p) }
+                val tamam = try { is_.get(15, java.util.concurrent.TimeUnit.SECONDS) }
+                    catch (e: java.util.concurrent.TimeoutException) { is_.cancel(true); kes(ctx); Gunluk.yaz("Kapı $p bağlantı zaman aşımı"); false }
                 Gunluk.yaz("Kapı $p bağlantı: " + if (tamam) "tamam" else "reddedildi")
                 if (tamam) sonKapiYaz(ctx, p)
                 tamam
@@ -150,8 +152,29 @@ object Adb {
         try { yonetici(ctx).disconnect() } catch (_: Exception) { }
     }
 
-    /** Kabukta bir komut çalıştırır ve çıktısını döndürür. */
-    fun calistir(ctx: Context, komut: String): String {
+    private val isci = java.util.concurrent.Executors.newCachedThreadPool { r -> Thread(r, "kanatix-adb").apply { isDaemon = true } }
+
+    /**
+     * Kabukta bir komut çalıştırır ve çıktısını döndürür. Süre sınırlı: hata ayıklama hizmeti
+     * komut sırasında yeniden başlarsa (ekran kilidi/USB değişimi) okuma sonsuza dek bekliyordu ve
+     * "Başlatılıyor…" takılı kalıyordu (2026-12-20 telefonda görüldü). Süre dolunca bağlantı kesilir.
+     */
+    fun calistir(ctx: Context, komut: String, sureMs: Long = 20_000): String {
+        val is_ = isci.submit<String> { calistirIcten(ctx, komut) }
+        return try {
+            is_.get(sureMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (e: java.util.concurrent.TimeoutException) {
+            is_.cancel(true)
+            Gunluk.yaz("Hata ayıklama komutu yanıt vermedi (${sureMs / 1000} sn), bağlantı kesiliyor")
+            kes(ctx)
+            throw IllegalStateException("Hata ayıklama bağlantısı yanıt vermedi")
+        } catch (e: java.util.concurrent.ExecutionException) {
+            kes(ctx)
+            throw (e.cause as? Exception) ?: e
+        }
+    }
+
+    private fun calistirIcten(ctx: Context, komut: String): String {
         val akis = yonetici(ctx).openStream("shell:$komut")
         val cikti = StringBuilder()
         akis.openInputStream().use { giris ->
