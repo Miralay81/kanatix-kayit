@@ -275,6 +275,7 @@ class KayitServisi : LifecycleService() {
                     getSharedPreferences("arama", MODE_PRIVATE).edit()
                         .putString(Birlestirici.VIDEO_URI, uri.toString())
                         .putLong(Birlestirici.VIDEO_BAS, if (k.ilkKareDuvarMs > 0) k.ilkKareDuvarMs else baslangicMs)
+                        .putLong(Birlestirici.VIDEO_MONO, k.ilkKareMonoUs)
                         .putString(Birlestirici.VIDEO_AD, dosyaAdi)
                         .apply()
                 }

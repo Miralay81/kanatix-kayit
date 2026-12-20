@@ -98,6 +98,8 @@ class Kaydedici(
     private var sonSesPts = -1L
     /** İlk yazılan görüntü karesinin duvar saati (ms); görüntülü görüşmede sesi tam hizalamak için. */
     @Volatile var ilkKareDuvarMs = 0L
+    /** İlk yazılan karenin tekdüze saat (System.nanoTime/1000) zamanı: görüşme sesiyle aynı saat. */
+    @Volatile var ilkKareMonoUs = 0L
         private set
     @Volatile var yazilanKare = 0
         private set
@@ -320,6 +322,7 @@ class Kaydedici(
                                     sonVideoPts = pts
                                     if (yazilanKare == 0) {
                                         ilkKareDuvarMs = System.currentTimeMillis() - (simdiUs() - info.presentationTimeUs) / 1000
+                                        ilkKareMonoUs = info.presentationTimeUs
                                     }
                                     yazilanKare++
                                     ilkAnahtarKareBekle = false

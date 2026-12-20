@@ -103,8 +103,14 @@ object Donusturucu {
         }
     }
 
+    /** Son dönüştürülen kaydın ilk ses paketinin tekdüze saat zamanı (µs). Kaydedici paketleri
+     *  System.nanoTime/1000 ile damgalar; ekran kaydının kareleri de aynı saatle: dudak-ses hizası için. */
+    @Volatile var sonIlkMonoUs = 0L
+        private set
+
     /** Ham kaydı temiz .m4a yapar. Süreyi (ms) döndürür; boşsa -1. */
     fun m4aYap(ham: File, hedef: FileDescriptor): Long {
+        sonIlkMonoUs = 0L
         val paketler = ArrayList<ByteArray>()
         var opusBas: ByteArray? = null
         DataInputStream(ham.inputStream().buffered()).use { g ->
@@ -121,7 +127,10 @@ object Donusturucu {
                         opusBas = if (veri.size > 16 && String(veri, 0, 8, Charsets.US_ASCII) == "AOPUSHDR")
                             veri.copyOfRange(16, veri.size) else veri
                     }
-                } else paketler += veri
+                } else {
+                    if (paketler.isEmpty()) sonIlkMonoUs = zaman and ((1L shl 62) - 1)
+                    paketler += veri
+                }
             }
         }
         val bas = opusBas ?: return -1

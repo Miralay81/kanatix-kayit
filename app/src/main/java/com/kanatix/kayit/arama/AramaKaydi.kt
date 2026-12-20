@@ -23,7 +23,7 @@ object AramaKaydi {
     @Volatile var sonHata: String? = null
         private set
 
-    data class Sonuc(val ad: String, val uri: Uri, val baslangic: Long)
+    data class Sonuc(val ad: String, val uri: Uri, val baslangic: Long, val monoUs: Long = 0L)
 
     @Synchronized
     fun hepsiniAl(ctx: Context): List<Sonuc> {
@@ -84,7 +84,7 @@ object AramaKaydi {
             return null
         }
         cr.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
-        return Sonuc(ad, uri, baslangic)
+        return Sonuc(ad, uri, baslangic, Donusturucu.sonIlkMonoUs)
     }
 
     private fun uygulamaAdi(ctx: Context, paket: String): String = when (paket) {
