@@ -1,6 +1,10 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
+- [x] 2026-12-20 – (kod hazır) HATA: Wi-Fi'den çıkınca arama kaydedici duruyor. Orijinal JemRec ile karşılaştırıldı: JemRec kaydedici başladıktan sonra kablosuz hata ayıklamayı kapatıyor (USB hata ayıklama açık kalıyor); kablosuz açık kalırsa Wi-Fi gidince Android onu kapatıp hata ayıklama hizmetini yeniden başlatıyor ve kaydedici de ölüyor. Bizde bu adım eksikti → eklendi (kapatınca kaydedici giderse iki denemeden sonra bu telefonda açık bırakılır)
+- [x] 2026-12-20 – (kod hazır) HATA: aynı Wi-Fi'ye dönünce kaydedici kendiliğinden başlamıyor (sadece 15 dakikalık kontrol vardı). Wi-Fi bağlanınca Android uygulamaya haber verir, kaydedici hemen kontrol edilip gerekirse başlatılır
+- [x] 2026-12-20 – (kod hazır) Xiaomi USB hata ayıklamayı kendiliğinden kapatırsa uygulama hemen geri açar
+- [x] 2026-12-20 – (kod hazır) Android'in eşleşmeyi 7 gün sonra unutması kapatılır (JemRec'teki "eşleşmeyi koru"); her başlatmadan sonra uygulanır
 
 ## Tamamlandı (v1.5.1 – 2026-12-14)
 - [x] 2026-12-14 – Yankı/çift ses kalıcı çözüm: kaydedici mikrofonu WhatsApp'ın kullandığı "görüşme" kaynağıyla açar (telefonun yankı gidericisi devrede; WhatsApp'ın mikrofonu bozulmaz, karşı taraf sizi kısık duymaz). Uygulamadaki sert yankı kesme kaldırıldı (sesinizi kesiyordu)

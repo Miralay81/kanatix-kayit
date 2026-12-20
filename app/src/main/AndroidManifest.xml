@@ -138,6 +138,10 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver
+            android:name=".arama.WifiAlici"
+            android:exported="false" />
+
+        <receiver
             android:name=".arama.BaslangicAlici"
             android:exported="true">
             <intent-filter>

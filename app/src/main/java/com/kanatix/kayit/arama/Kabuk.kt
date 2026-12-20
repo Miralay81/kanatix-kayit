@@ -179,6 +179,17 @@ object Kabuk {
     fun simdiKaydet(ctx: Context): String = komut(ctx, 'S'.code) { it.getInputStream().bufferedReader().readLine() ?: "" }
 
     /** Kaydediciyi kapatır. */
+    /** Başlatmadan sonra kablosuz hata ayıklamayı kaydedicinin kendisine kapattırır (JemRec "I" komutu).
+     *  USB hata ayıklama açıkken kapatmak kaydediciyi öldürmez; Wi-Fi gidince hata ayıklama hizmeti
+     *  yeniden başlamaz, kaydedici de yaşamaya devam eder. Cevap: "WIRELESS off", "WIRELESS usb-off" vb. */
+    fun kablosuzuKapat(ctx: Context): String = komut(ctx, 'I'.code) { it.getInputStream().bufferedReader().readLine() ?: "" }
+
+    /** Android'in eşleşmeyi 7 gün sonra unutmasını kapattırır (JemRec "J" komutu, "Keep paired"). */
+    fun eslesmeyiKoru(ctx: Context): String = komut(ctx, 'J'.code) { s ->
+        s.getOutputStream().apply { write(1); flush() }
+        s.getInputStream().bufferedReader().readLine() ?: ""
+    }
+
     fun kapat(ctx: Context) = try { komut(ctx, 'Q'.code) { it.getInputStream().bufferedReader().readLine() } } catch (_: Exception) { null }
 
     fun okuHepsi(g: InputStream) = g.readBytes()
