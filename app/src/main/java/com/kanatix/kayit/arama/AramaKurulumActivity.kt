@@ -62,6 +62,17 @@ class AramaKurulumActivity : AppCompatActivity() {
             catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
         }
         dugme("Eşleştirmeyi başlat", ana = true) {
+            // Kod bildirimden girilir: bildirim izni yoksa bildirim hiç görünmez (v1.5.2'de yaşandı)
+            if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Bildirim izni gerekli")
+                    .setMessage("Eşleştirme kodu bildirimden girilir. Kanatix Kayıt'ın bildirimleri kapalı olduğu için bildirim görünmez. Açılan ekranda bildirimlere izin verin, sonra tekrar \"Eşleştirmeyi başlat\"a basın.")
+                    .setPositiveButton("Bildirim ayarını aç") { _, _ ->
+                        startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                    }
+                    .setNegativeButton("Vazgeç", null).show()
+                return@dugme
+            }
             EslestirmeServisi.baslat(this)
             Toast.makeText(this, "Şimdi Kablosuz hata ayıklama › Eşleştirme kodu ile cihazı eşle", Toast.LENGTH_LONG).show()
             try { startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) } catch (_: Exception) { }
