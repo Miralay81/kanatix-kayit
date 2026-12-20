@@ -1,9 +1,11 @@
 # Kanatix Kayıt – Değişiklik Listesi
 
 ## Bekleyen (derlenmedi)
-- [x] 2026-12-20 – (kod hazır) Görüşme kaydı dosya adı: "cakir" kalktı, önce kişi sonra tarih-saat → Ahmet Yılmaz-2026-12-20_11-05.m4a (rehberde yoksa numara, o da yoksa "Bilinmeyen"; görüntülü: ...-goruntulu.mp4). Ekran kayıtları aynı kalır
-- [x] 2026-12-20 – (kod hazır) HATA (telefonda görüldü): "Yeniden başlat" "Başlatılıyor…"da takılı kalıyor. Hata ayıklama hizmeti komut sırasında yeniden başlayınca bağlantı sonsuza dek bekliyordu ve kilitli kalan başlatma diğer tüm denemeleri de engelliyordu. Komutlara ve bağlantıya süre sınırı kondu; süre dolunca bağlantı kesilip yeniden denenir
-- [x] 2026-12-20 – (kod hazır) HATA (telefonda ölçüldü): ekran kilidi kaydediciyi kapatıyor (şifreli kilit + "Varsayılan USB yapılandırması" veri modu). Uygulama ayarı okur; veri modundaysa bildirim gösterir, "Düzelt" ile "Veri aktarımı yok" yapar, kaydedici giderse geri getirir
+
+## Tamamlandı (v1.5.4 – 2026-12-20)
+- [x] 2026-12-20 – Görüşme kaydı dosya adı: "cakir" kalktı, önce kişi sonra tarih-saat → Ahmet Yılmaz-2026-12-20_11-05.m4a (rehberde yoksa numara, o da yoksa "Bilinmeyen"; görüntülü: ...-goruntulu.mp4). Ekran kayıtları aynı kalır
+- [x] 2026-12-20 – HATA (telefonda görüldü): "Yeniden başlat" "Başlatılıyor…"da takılı kalıyor. Hata ayıklama hizmeti komut sırasında yeniden başlayınca bağlantı sonsuza dek bekliyordu ve kilitli kalan başlatma diğer tüm denemeleri de engelliyordu. Komutlara ve bağlantıya süre sınırı kondu; süre dolunca bağlantı kesilip yeniden denenir
+- [x] 2026-12-20 – HATA (telefonda ölçüldü): ekran kilidi kaydediciyi kapatıyor (şifreli kilit + "Varsayılan USB yapılandırması" veri modu). Uygulama ayarı okur; veri modundaysa bildirim gösterir, "Düzelt" ile "Veri aktarımı yok" yapar, kaydedici giderse geri getirir
 
 ## Tamamlandı (v1.5.3 – 2026-12-20)
 - [x] 2026-12-20 – HATA (telefonda ölçüldü): bilgisayar USB kablosu çıkınca hata ayıklama hizmeti yeniden başlıyor, kaydedici gidiyor. Kaydedici ölmeden önce uygulamayı uyandırıyordu ama uygulama bu uyarıyı yok sayıyordu. Artık 8 sn izlenir, giderse kablosuz hata ayıklama kapatılıp açılır ve kaydedici kendiliğinden yeniden başlatılır (JemRec yöntemi)

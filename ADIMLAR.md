@@ -1,5 +1,11 @@
 # Adım Günlüğü
 
+## v1.5.4 – 2026-12-20
+- Ekran kilidi kaydediciyi kapatıyordu (Varsayılan USB yapılandırması veri modu): uygulama kontrol eder, bildirimle tek dokunuşta düzeltir
+- Hata ayıklama komutlarına ve bağlantıya süre sınırı ("Başlatılıyor…"da takılma)
+- Görüşme dosya adı: Kişi-tarih_saat.m4a ("cakir" kalktı)
+- Neden: telefonda kabloyla yapılan ölçümler (kilit, kablo, takılma)
+
 ## v1.5.3 – 2026-12-20
 - Bilgisayar kablosu çıkınca kaydedici kapanıyordu (telefonda ölçüldü): kaydedicinin uyarısı artık dinleniyor, kaydedici kendiliğinden yeniden başlatılıyor
 - Eşleştirme: bildirimler kapalıysa uyarı ve bildirim ayarına yönlendirme
